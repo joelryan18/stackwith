@@ -1,0 +1,104 @@
+{
+  "description": "Northern lights above the Deep Signal ice vault. Three folded auroral curtains and a fixed star field sit behind the Teton Range skyline. Moonlit powder, carved ice and the warm fissure in the passage are rendered by the live Lab.",
+  "createdAt": "2026-11-26T17:37:42.103Z",
+  "render": {
+    "page": "/lab.html",
+    "chapter": "Surface",
+    "exterior": "Polar night",
+    "signal": 0.46,
+    "sceneProgress": 0,
+    "exporter": "window.__labPoster()",
+    "format": "image/webp",
+    "quality": 0.96,
+    "sceneBundle": "/assets/lab3d.D4FQRRJY.js",
+    "sceneBundleSha256": "37d5634950d60bd5ed9c27d0d155119f82e6e938921c0d065dbe1a94729aaa45",
+    "entrySource": "src/assets/js/lab3d.js",
+    "entrySourceSha256": "c8bbe63c7cd26a0d91816fd2eb7d0b85de54727795c1752d47e111c962320c4f"
+  },
+  "images": {
+    "lab-polar-3840.webp": {
+      "width": 3840,
+      "height": 2160,
+      "bytes": 1132860,
+      "sha256": "f1186f083b6a27b964775e943a9f21c490974c24489f80550f5b900aa5747e45",
+      "viewportCssPixels": [
+        3840,
+        2160
+      ],
+      "devicePixelRatio": 1,
+      "clockSeconds": 4.458,
+      "arrivalSeconds": 4.208
+    },
+    "lab-polar-2560.webp": {
+      "width": 2560,
+      "height": 1440,
+      "bytes": 292478,
+      "sha256": "ebf1752b6d81a8b6761078c55f6cdcc66e63583916b148883c2f91cb1faff82f",
+      "derivedFrom": "lab-polar-3840.webp",
+      "encoder": "cwebp -resize 2560 1440 -mt -m 6 -q 92"
+    },
+    "lab-polar-1600.webp": {
+      "width": 1600,
+      "height": 900,
+      "bytes": 105740,
+      "sha256": "d55c0680876a263d1c631f5e91fc17ad60b189eadd0114ce44d08467abf3670f",
+      "derivedFrom": "lab-polar-3840.webp",
+      "encoder": "cwebp -resize 1600 900 -mt -m 6 -q 89"
+    },
+    "lab-polar-portrait.webp": {
+      "width": 780,
+      "height": 1688,
+      "bytes": 219698,
+      "sha256": "8ef06153ec794904a75e0e401d9465c6a864c0de690893989a8ad19c9551afc2",
+      "viewportCssPixels": [
+        390,
+        844
+      ],
+      "devicePixelRatio": 2,
+      "clockSeconds": 4.453,
+      "arrivalSeconds": 4.203
+    }
+  },
+  "sceneInputSha256": {
+    "/assets/3d/lab-crystals.glb": "79b67d5e1a2b87729f6a3edabc144fb0d3505c62feabc2cf97a14d66aa0ed17e",
+    "/assets/3d/lab-setpieces.glb": "c6af04fbb0e398f13296194a6251769ce427a810a234364f5a4cdc9809a7497a",
+    "/assets/3d/lab-cut-relief.webp": "9e923b574c5a80d76c1a88dcc378484c46d7a02e49b5001d88c60c5876962e14",
+    "/assets/3d/lab-snow-color.webp": "4b76faf5151e10c9e0562fc8009fd00866c3c629404513f737c4d7a724f085bc",
+    "/assets/3d/lab-snow-normal.webp": "9b75be2d57210cc041c89051f77d4abbc4e820db329c9bc540bf4a3a4d52937b",
+    "/assets/3d/lab-range.webp": "28344e2f3d51a88850ead052daedc2bb1c2c018a0906366afdb47f20c2781a77",
+    "/assets/3d/lab-range-small.webp": "f02b9c7b0e162a6eed6c7e15669975cdad316bfc24ee78682eaebfe4a7cef731"
+  },
+  "sourceSha256": {
+    "src/assets/js/lab-aurora.js": "a46747401039b004a7bee7a1abe89682d08cca14987eb562002ce65165be77a8",
+    "src/assets/js/lab-environment.js": "0d8a1f1e5a8d239799d79307ffd2c2a1bd185906dd662557b2caf0230bb41a21",
+    "src/assets/js/lab-atmosphere.js": "ee111a621e0efee8803cda3e35c54f1b2b1430dd384647bcb885c46cba9062b6",
+    "src/assets/js/lab-ice.js": "1a0d95d52ba8ee9f06931fe94764f494f21c78e4576972e8a53e48d916f6fd4f",
+    "src/assets/js/lab-ice-material.js": "502617c4d6398eae69f0e8e9bbe7e930049d3b497c6b11bd0f22e624eb970ab6",
+    "src/assets/js/lab-snow-wake.js": "a954a14c31d5b95f7f45f5a8dda2fa1cf0fb3418e248a313c42fbce06f25313d",
+    "src/assets/js/lab-ice-volume.js": "373f688594e623505ceebc8018ebed71e0f42004a91a0bdb82db3eb1e187faad",
+    "src/assets/js/lab-journey.js": "bac6e97356c4a7c932f58b3ee4f64dd03ff8c65ad6dd5b0a5a74f038ca918c59"
+  },
+  "credits": [
+    {
+      "work": "Teton Range elevation, N43W111",
+      "creator": "U.S. Geological Survey",
+      "provider": "Mapzen Terrain Tiles",
+      "source": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/N43/N43W111.hgt.gz",
+      "generator": "assets-src/lab/gen_range.py"
+    },
+    {
+      "work": "Snow Field Aerial",
+      "creator": "Rob Tuytel",
+      "provider": "Poly Haven",
+      "source": "https://polyhaven.com/a/snow_field_aerial",
+      "license": "CC0-1.0"
+    },
+    {
+      "work": "Rock Face 03",
+      "creator": "Photography by Dario Barresi and processing by Rico Cilliers",
+      "provider": "Poly Haven",
+      "source": "https://polyhaven.com/a/rock_face_03",
+      "license": "CC0-1.0"
+    }
+  ]
+}
