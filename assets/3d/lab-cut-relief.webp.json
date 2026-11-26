@@ -1,0 +1,8 @@
+{
+  "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face_03/rock_face_03_disp_2k.jpg",
+  "assetPage": "https://polyhaven.com/a/rock_face_03",
+  "attribution": "Rock Face 03. Photography by Dario Barresi. Processing by Rico Cilliers. Poly Haven.",
+  "license": "CC0-1.0",
+  "description": "2048 by 2048 linear displacement, encoded with cwebp -q 93 -m 6. Used for the carved ice, passage walls and moraine.",
+  "createdAt": "2026-11-26"
+}

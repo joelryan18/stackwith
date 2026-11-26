@@ -1,0 +1,8 @@
+{
+  "source": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/N43/N43W111.hgt.gz",
+  "attribution": "Terrain data courtesy of the U.S. Geological Survey. Distributed by Mapzen Terrain Tiles.",
+  "generator": "assets-src/lab/gen_range.py",
+  "createdAt": "2026-11-26",
+  "description": "Teton Range elevation rendered as a shaded distant skyline from 43.746 N, 110.716 W.",
+  "asset": "lab-range.webp"
+}

@@ -1,0 +1,119 @@
+{
+  "prompt": "Deep Signal, exported from the local Lab scene. Low sun grazes the vaulted ice and the blocks focus blue light onto the snow. The distant Teton skyline uses USGS elevation. Desktop and portrait Surface views were captured after the masonry settled. The three interior views show the quartz, broken lintel and Source in their gallery lighting.",
+  "createdAt": "2026-11-26T15:39:22.896Z",
+  "render": {
+    "page": "/lab.html",
+    "exporter": "window.__labPoster()",
+    "format": "image/webp",
+    "quality": 0.96,
+    "sceneBundle": "/assets/lab3d.ASHP4JRP.js",
+    "sceneBundleSha256": "406050f3051d2388940a0fd5a8ae13d011a21639a58135c5c78dbb732df015b2",
+    "entrySource": "src/assets/js/lab3d.js",
+    "entrySourceSha256": "93331d8a5609ecdf8b322c58fac9705579b25404d46afb60ae7d02edf7591712"
+  },
+  "images": {
+    "lab-frozen-poster.984600cc.webp": {
+      "chapter": "Surface",
+      "width": 1600,
+      "height": 900,
+      "sha256": "984600cc67aa9ebc08debb29d9452a2857bec716c91281cb0f87aacfc1d42e03",
+      "derivedFrom": "lab-frozen-4k.webp",
+      "encoder": "cwebp -resize 1600 900 -mt -m 6 -q 89"
+    },
+    "lab-frozen-wide.webp": {
+      "chapter": "Surface",
+      "width": 2560,
+      "height": 1440,
+      "sha256": "a5b97a028d5349e42bee60c6fd9d2d8401366b4bde55a7f25429c7f1649e9de8",
+      "derivedFrom": "lab-frozen-4k.webp",
+      "encoder": "cwebp -resize 2560 1440 -mt -m 6 -q 92"
+    },
+    "lab-frozen-4k.webp": {
+      "chapter": "Surface",
+      "width": 3840,
+      "height": 2160,
+      "sha256": "ad7e8067af9a2b5e1117a303c71f84b9be0004a6c85d55f19daa80c572388b9e",
+      "viewportCssPixels": [
+        3840,
+        2160
+      ],
+      "devicePixelRatio": 1
+    },
+    "lab-frozen-portrait.webp": {
+      "chapter": "Surface",
+      "width": 780,
+      "height": 1688,
+      "sha256": "9e32817df3023b292575230f7d60f33fa43f6a1f4143b52dc4b11edcb1576268",
+      "viewportCssPixels": [
+        390,
+        844
+      ],
+      "devicePixelRatio": 2
+    },
+    "lab-quartz.webp": {
+      "chapter": "Quartz",
+      "width": 1400,
+      "height": 875,
+      "sha256": "94b4ab073e0c4a4a16e4b2c2d72e4acbc9ac10a4553f1d52f66e922ea17a34a3",
+      "viewportCssPixels": [
+        1400,
+        875
+      ],
+      "devicePixelRatio": 1
+    },
+    "lab-echo.webp": {
+      "chapter": "Echo",
+      "width": 1400,
+      "height": 875,
+      "sha256": "8e79c739775f1e083b9e72817a76498ebf3387ecfeb5015d7e3b6ffe38570d65",
+      "viewportCssPixels": [
+        1400,
+        875
+      ],
+      "devicePixelRatio": 1
+    },
+    "lab-source.webp": {
+      "chapter": "Source",
+      "width": 1400,
+      "height": 875,
+      "sha256": "2c2bc1e9e081e455644842e1be52d667616dca70fd7b4ef0778a4b5e79771fda",
+      "viewportCssPixels": [
+        1400,
+        875
+      ],
+      "devicePixelRatio": 1
+    }
+  },
+  "sceneInputSha256": {
+    "/assets/3d/lab-crystals.glb": "79b67d5e1a2b87729f6a3edabc144fb0d3505c62feabc2cf97a14d66aa0ed17e",
+    "/assets/3d/lab-setpieces.glb": "c6af04fbb0e398f13296194a6251769ce427a810a234364f5a4cdc9809a7497a",
+    "/assets/3d/lab-cut-relief.webp": "9e923b574c5a80d76c1a88dcc378484c46d7a02e49b5001d88c60c5876962e14",
+    "/assets/3d/lab-snow-color.webp": "4b76faf5151e10c9e0562fc8009fd00866c3c629404513f737c4d7a724f085bc",
+    "/assets/3d/lab-snow-normal.webp": "9b75be2d57210cc041c89051f77d4abbc4e820db329c9bc540bf4a3a4d52937b",
+    "/assets/3d/lab-range.webp": "28344e2f3d51a88850ead052daedc2bb1c2c018a0906366afdb47f20c2781a77",
+    "/assets/3d/lab-range-small.webp": "f02b9c7b0e162a6eed6c7e15669975cdad316bfc24ee78682eaebfe4a7cef731"
+  },
+  "credits": [
+    {
+      "work": "Teton Range elevation, N43W111",
+      "creator": "U.S. Geological Survey",
+      "provider": "Mapzen Terrain Tiles",
+      "source": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/N43/N43W111.hgt.gz",
+      "generator": "assets-src/lab/gen_range.py"
+    },
+    {
+      "work": "Snow Field Aerial",
+      "creator": "Rob Tuytel",
+      "provider": "Poly Haven",
+      "source": "https://polyhaven.com/a/snow_field_aerial",
+      "license": "CC0-1.0"
+    },
+    {
+      "work": "Rock Face 03",
+      "creator": "Photography by Dario Barresi and processing by Rico Cilliers",
+      "provider": "Poly Haven",
+      "source": "https://polyhaven.com/a/rock_face_03",
+      "license": "CC0-1.0"
+    }
+  ]
+}
