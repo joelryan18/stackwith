@@ -44,9 +44,13 @@
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
   {% if ogType == "article" %}<meta name="author" content="{{ site.author.name }}" />{% endif %}
 
+  {% if primaryFont %}
+  <link rel="preload" href="{{ primaryFont }}" as="font" type="font/woff2" crossorigin />
+  {% else %}
   <link rel="preload" href="/assets/fonts/ClashDisplay-500.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/JetBrainsMono-400.woff2" as="font" type="font/woff2" crossorigin />
+  {% endif %}
   <link rel="stylesheet" href="{{ assets.styles }}" />
   {% if extraStylesheet %}<link rel="stylesheet" href="{{ assets[extraStylesheet] }}" />{% endif %}
   <noscript><style>

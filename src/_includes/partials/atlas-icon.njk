@@ -1,0 +1,35 @@
+{% macro atlasIcon(name) %}
+<svg class="atlas-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {% if name == "atlas" %}
+  <circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.5" ry="8"/><path d="M4 12h16M12 2v2m0 16v2"/>
+  {% elif name == "anime" %}
+  <path d="M4 20V10a8 8 0 0 1 16 0v10M8 20V10a4 4 0 0 1 8 0v10M2 20h20"/>
+  {% elif name == "lab" %}
+  <path d="m12 2 7 8-7 12-7-12 7-8ZM5 10h14M12 2v20"/>
+  {% elif name == "arena" %}
+  <ellipse cx="12" cy="10" rx="9" ry="5"/><ellipse cx="12" cy="10" rx="5" ry="2.5"/><path d="M3 10v4c0 2.8 4 5 9 5s9-2.2 9-5v-4"/>
+  {% elif name == "axon" %}
+  <path d="M4 11h6v9H4zM10 4h6v16h-6zM16 8h4v12h-4z"/>
+  {% elif name == "open" %}
+  <path d="M6 18 18 6M6 6h12v12"/>
+  {% elif name == "next" %}
+  <path d="M4 12h16m-6-6 6 6-6 6"/>
+  {% elif name == "down" %}
+  <path d="M12 4v16m-6-6 6 6 6-6"/>
+  {% elif name == "back" %}
+  <path d="M20 12H4m6-6-6 6 6 6"/>
+  {% elif name == "moon" %}
+  <path d="M20.5 13.4A8.6 8.6 0 0 1 10.6 3.5a8.7 8.7 0 1 0 9.9 9.9Z"/>
+  {% elif name == "pause" %}
+  <path d="M8 5v14M16 5v14"/>
+  {% elif name == "play" %}
+  <path d="m8 4 12 8-12 8V4Z"/>
+  {% elif name == "detail" %}
+  <circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M7.5 10.5h6M10.5 7.5v6"/>
+  {% elif name == "turn-left" %}
+  <path d="M7 7H3V3m0 4a9 9 0 1 1-1 9"/><path d="M12 7v5l3 2"/>
+  {% elif name == "turn-right" %}
+  <path d="M17 7h4V3m0 4a9 9 0 1 0 1 9"/><path d="M12 7v5l-3 2"/>
+  {% endif %}
+</svg>
+{% endmacro %}

@@ -1,189 +1,810 @@
-/* hub — "The Workshop Catalog"
-   No WebGL. Three canvas-2D device screens (scope / wave / feed),
-   a live LCD clock, and reveal choreography with safe defaults:
-   without JS everything is visible and static.
-   Honesty contract: body.wf-on is added ONLY after every screen
-   has a context and the first frame has actually drawn.
-   QA hook: window.__hubQ() -> { frames, screens, clock }. */
-
-const RENDER_MS = 40; // calm instrument refresh; keeps the page premium, not twitchy
-
-const ACID = "#B8FF3C";
-const ACID_DIM = "rgba(184,255,60,0.34)";
-const ACID_FAINT = "rgba(184,255,60,0.12)";
-const PLATE = "#15160F";
-
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-let frames = 0;
-let clockTicks = 0;
-
-/* ---------- LCD clock ---------- */
-function startClock() {
-  const el = document.getElementById("wfClock");
-  if (!el) return false;
-  const tick = () => {
-    el.textContent = new Date().toLocaleTimeString("en-GB", { hour12: false });
-    clockTicks++;
-  };
-  tick();
-  setInterval(tick, 1000);
-  return true;
-}
-
-/* ---------- device screens ---------- */
-function mountScreen(canvas) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  const s = { canvas, ctx, kind: canvas.dataset.screen, w: 0, h: 0, dpr: 1, visible: true, t: Math.random() * 100 };
-  const size = () => {
-    const r = canvas.parentElement.getBoundingClientRect();
-    s.dpr = Math.min(devicePixelRatio || 1, 2);
-    s.w = Math.max(1, Math.round(r.width * s.dpr));
-    s.h = Math.max(1, Math.round(r.height * s.dpr));
-    canvas.width = s.w;
-    canvas.height = s.h;
-  };
-  size();
-  addEventListener("resize", size);
-  return s;
-}
-
-function drawScope(s, t) {
-  const { ctx, w, h } = s;
-  ctx.fillStyle = PLATE;
-  ctx.fillRect(0, 0, w, h);
-  const u = w / 100;
-  /* graticule dots */
-  ctx.fillStyle = "rgba(184,255,60,0.09)";
-  for (let gx = 8; gx < 100; gx += 12)
-    for (let gy = 12; gy < 100; gy += 22) ctx.fillRect(gx * u, (gy / 100) * h, 1.5, 1.5);
-  /* heartbeat trace — the brand mark, sweeping */
-  const mid = h * 0.55, amp = h * 0.3;
-  const beat = (x) => {
-    const p = ((x * 0.011 + t * 0.14) % 1 + 1) % 1;
-    if (p < 0.14) return 0;
-    if (p < 0.2) return -Math.sin((p - 0.14) / 0.06 * Math.PI) * 0.22;
-    if (p < 0.3) return Math.sin((p - 0.2) / 0.1 * Math.PI) * 1;
-    if (p < 0.42) return -Math.sin((p - 0.3) / 0.12 * Math.PI) * 0.36;
-    return Math.sin(p * 21 + t) * 0.02;
-  };
-  ctx.beginPath();
-  for (let x = 0; x <= 100; x += 0.75) {
-    const y = mid - beat(x) * amp;
-    x === 0 ? ctx.moveTo(x * u, y) : ctx.lineTo(x * u, y);
+/* Navigation and readable HTML work independently of the optional Atlas.
+   worlds-live means a model frame rendered, never just that loading started. */
+import { createAtlasDesk } from "./atlas-desk.js";
+import { initAtlasTransitions } from "./atlas-transitions.js";
+import { initAtlasNavigation, createAtlasWayfinding } from "./atlas-navigation.js";
+import { createAtlasExhibition } from "./atlas-exhibition.js";
+import { createAtlasAperture } from "./atlas-aperture.js";
+import { createOpeningRelief } from "./atlas-opening-controller.js";
+const body = document.body;
+// The privacy notice can wrap as fonts load or the viewport narrows.
+function reserveNoticeSpace() {
+  const notice = body.querySelector(".consent");
+  if (notice) {
+    const fitNotice = new ResizeObserver(() => {
+      if (!notice.isConnected) return fitNotice.disconnect();
+      body.style.setProperty("--notice-height", notice.offsetHeight + "px");
+    });
+    fitNotice.observe(notice);
   }
-  ctx.strokeStyle = ACID;
-  ctx.lineWidth = Math.max(1.4, s.dpr * 1.1);
-  ctx.shadowColor = ACID;
-  ctx.shadowBlur = 8 * s.dpr;
-  ctx.stroke();
-  ctx.shadowBlur = 0;
-  /* readout */
-  ctx.fillStyle = ACID_DIM;
-  ctx.font = `${9 * s.dpr}px "JetBrains Mono", monospace`;
-  ctx.fillText("TRACE LIVE", 8 * s.dpr, 13 * s.dpr);
 }
-
-function drawWave(s, t) {
-  const { ctx, w, h } = s;
-  ctx.fillStyle = PLATE;
-  ctx.fillRect(0, 0, w, h);
-  const n = 36, gap = w / n;
-  const play = ((t * 0.06) % 1 + 1) % 1;
-  for (let i = 0; i < n; i++) {
-    const v = 0.24 + 0.62 * Math.abs(Math.sin(i * 1.7 + 0.35) * Math.cos(i * 0.31 + t * 0.7));
-    const bh = v * h * 0.62;
-    const x = i * gap + gap * 0.28, y = h * 0.78 - bh;
-    ctx.fillStyle = i / n <= play ? ACID : ACID_FAINT;
-    ctx.fillRect(x, y, gap * 0.44, bh);
-  }
-  /* playhead */
-  const px = play * w;
-  ctx.fillStyle = "rgba(233,231,225,0.75)";
-  ctx.fillRect(px, h * 0.08, Math.max(1, s.dpr), h * 0.78);
-  ctx.fillStyle = ACID_DIM;
-  ctx.font = `${9 * s.dpr}px "JetBrains Mono", monospace`;
-  ctx.fillText("EP " + String(1 + Math.floor(play * 12)).padStart(2, "0") + " / 12", 8 * s.dpr, 13 * s.dpr);
-}
-
-const FEED = [
-  "2026-06-24  AUTOMATION NEEDS AN AUDIT TRAIL",
-  "2026-06-10  SUB-40MS ORCHESTRATION",
-  "2026-05-28  GUARDRAILS ARE A FEATURE",
-  "----------  ------------------------------",
+if (document.readyState === "complete") reserveNoticeSpace();
+else document.addEventListener("DOMContentLoaded", reserveNoticeSpace, { once: true });
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const phone = matchMedia("(max-width: 700px)");
+const connection = navigator.connection;
+const canvas = document.getElementById("hubgl");
+const reliefCanvas = document.getElementById("atlas-relief-canvas");
+const hero = document.querySelector(".worlds");
+const intro = document.querySelector(".worlds__intro");
+const header = document.querySelector(".atelier-nav");
+const main = document.querySelector(".atelier-main");
+const catalog = document.getElementById("catalog");
+const updateDesk = createAtlasDesk({ reduced, body });
+const exhibition = createAtlasExhibition({ reduced, body, onLayout: measure });
+const aperture = createAtlasAperture({ reduced, body });
+const wayfinding = createAtlasWayfinding();
+initAtlasTransitions();
+initAtlasNavigation();
+const visual = document.querySelector(".worlds__visual");
+const motionButton = document.querySelector(".worlds__motion");
+const lightButton = document.querySelector(".worlds__light");
+const hint = document.querySelector(".worlds__hint");
+const dragSurface = document.querySelector(".worlds__drag");
+const pointerHint = document.querySelector(".atlas-pointer");
+const pointerLabel = document.querySelector("[data-pointer-label]");
+const chapterLinks = [...document.querySelectorAll(".worlds__map a")];
+const chapters = [...document.querySelectorAll(".worlds__chapter")];
+const landmarkLayer = document.querySelector(".worlds__landmarks");
+const landmarks = [...document.querySelectorAll(".worlds__landmarks a")];
+const lens = document.querySelector(".atlas-lens");
+const detailButton = document.querySelector("[data-lens-detail]");
+const detailNote = document.querySelector("[data-lens-detail-note]");
+const rotationButtons = [...document.querySelectorAll("[data-lens-turn]")];
+const resetRotation = document.querySelector("[data-lens-reset]");
+const rotationReadout = document.querySelector("[data-lens-angle]");
+const annotationLayer = document.querySelector(".atlas-lens__annotations");
+const annotations = [...document.querySelectorAll(".atlas-annotation")];
+const featureNames = [
+  ["Carved arcade", "Reflecting pool"],
+  ["Crystal growths", "Suspended mineral"],
+  ["Terracotta seating", "Silver sculpture"],
+  ["Elevated skybridge", "Pocket garden"],
 ];
-function drawFeed(s, t) {
-  const { ctx, w, h } = s;
-  ctx.fillStyle = PLATE;
-  ctx.fillRect(0, 0, w, h);
-  const lh = 15 * s.dpr;
-  const scroll = (t * 0.5 * lh) % (FEED.length * lh);
-  ctx.font = `${9.5 * s.dpr}px "JetBrains Mono", monospace`;
-  for (let i = -1; i < h / lh + FEED.length; i++) {
-    const idx = ((i % FEED.length) + FEED.length) % FEED.length;
-    const y = h - (i * lh - scroll) - lh * 0.6;
-    if (y < -lh || y > h + lh) continue;
-    const head = y > h - lh * 1.6;                       /* freshly printed line */
-    ctx.fillStyle = head ? ACID : ACID_DIM;
-    ctx.fillText(FEED[idx], 8 * s.dpr, y);
-  }
-  /* printer head */
-  ctx.fillStyle = "rgba(233,231,225,0.5)";
-  ctx.fillRect(0, h - 2 * s.dpr, w, s.dpr);
+const detailNotes = [
+  "Carved arch stones, fluted columns, and a courtyard full of small things.",
+  "Layered mineral growths held inside a turning copper instrument.",
+  "Individual seats, terracotta brickwork, and a circuit of light.",
+  "Glazed towers, rooftop machinery, and a bridge above the city.",
+];
+const lensButtons = [...document.querySelectorAll("[data-lens-world]")];
+const doorLinks = [...document.querySelectorAll(".atlas-doors a")];
+const lensTriggers = [...landmarks, ...doorLinks].filter(Boolean);
+const overviewContent = [document.querySelector(".atlas-cover"), document.querySelector(".worlds__map")].filter(Boolean);
+const year = document.getElementById("year");
+if (year) year.textContent = new Date().getFullYear();
+
+/* Real project screens also supply the inline Atlas close-ups. The exhibition
+   controller owns their layout; every article keeps its native project links. */
+const directory = document.querySelector("[data-directory]");
+
+/* Native dialog handles focus trapping, Escape, and inert background content. */
+const menu = document.querySelector(".atelier-menu");
+const menuButton = document.querySelector(".atelier-menu-toggle");
+let menuFocusTarget = null;
+if (menu && menuButton && typeof menu.showModal === "function") {
+  const closeMenu = () => { if (menu.open) menu.close(); };
+  menuButton.addEventListener("click", () => {
+    menu.showModal();
+    syncPlayback();
+    menuButton.setAttribute("aria-expanded", "true");
+    document.documentElement.classList.add("atelier-menu-open");
+  });
+  menu.querySelector(".atelier-menu__close")?.addEventListener("click", closeMenu);
+  menu.querySelectorAll("a:not([data-section-link])").forEach(link => link.addEventListener("click", closeMenu));
+  menu.addEventListener("close", () => {
+    menuButton.setAttribute("aria-expanded", "false");
+    document.documentElement.classList.remove("atelier-menu-open");
+    (menuFocusTarget || menuButton).focus({ preventScroll: true });
+    menuFocusTarget = null;
+    syncPlayback();
+  });
+  menuButton.hidden = false;
+  body.classList.add("atelier-menu-ready");
 }
 
-const DRAW = { scope: drawScope, wave: drawWave, feed: drawFeed };
+let scene;
+let frames = 0;
+let progress = 0;
+let targetProgress = 0;
+let after = 0;
+let targetAfter = 0;
+let turn = 0;
+let targetTurn = 0;
+let phase = 0;
+let paused = false;
+let inView = true;
+let galleryCovered = false;
+let openingOwnsFrame = false;
+let openingAtHeader = false;
+let openingTravel = 0;
+let pageActive = true;
+let warmTimer = 0;
+let raf = 0;
+let lastFrame = 0;
+let scrollStops = [0, 1, 2, 3, 4];
+let loading = false;
+let activeLoad;
+let reason = "loading";
+let disposed = false;
+let hasRendered = false;
+let pressedPointer = null;
+let startX = 0;
+let startY = 0;
+let gestureStart = 0;
+let dragged = false;
+let startTurn = 0;
+let currentChapter = -1;
+let inspectedWorld = -1;
+let coverReveal;
+let coverRevealTimer = 0;
+let inspection = 0;
+let inspectionStage = 1;
+let targetInspectionStage = 1;
+let inspectionOrigin = 0;
+let inspectionReturn;
+let thumbnailRequest = 0;
+let nightEnabled = false;
+let night = 0;
+let detailMode = false;
+let detail = 0;
+let displayedAngle = null;
+const pointer = [0, 0];
+const targetPointer = [0, 0];
+const eligible = () => !reduced.matches && !connection?.saveData && !disposed;
+const opening = createOpeningRelief(reliefCanvas, doorLinks, () => {
+  updateSceneControls();
+  // Let the visitor see and turn the sculpture before warming the larger
+  // chapter model. Direct chapter visits and link intent take priority.
+  if (eligible() && openingOwnsFrame && !scene && !loading && !warmTimer) {
+    warmTimer = setTimeout(() => { warmTimer = 0; warmWorlds(); }, 1200);
+  }
+}, (link, event, target) => {
+  if (!scene) { link.click(); return; }
+  enterFromCover(Number(link.dataset.world), link, event, target);
+});
+window.__hubReliefStill = () => opening.renderStill();
 
-/* ---------- boot ---------- */
-try {
-  const canvases = [...document.querySelectorAll("canvas.wf-screen")];
-  const screens = canvases.map(mountScreen).filter(Boolean);
+window.__hubQ = () => ({
+  frames, ready: !!scene, worlds: scene?.stats().worlds || 0,
+  progress: +progress.toFixed(3), targetProgress: +targetProgress.toFixed(3),
+  after: +after.toFixed(3), targetAfter: +targetAfter.toFixed(3),
+  turn: +turn.toFixed(3), targetTurn: +targetTurn.toFixed(3), paused, reduced: reduced.matches, reason,
+  inspectedWorld, inspection: +inspection.toFixed(3), inspectionStage: +inspectionStage.toFixed(3),
+  nightEnabled, night: +night.toFixed(3), detailMode, detail: +detail.toFixed(3),
+  loading, inView, galleryCovered, openingOwnsFrame, relief: opening.stats(), hidden: document.hidden, scheduled: !!raf,
+  lastFrame: Math.round(lastFrame), phase: +phase.toFixed(3),
+  scrollStops: scrollStops.map(Math.round), exhibition: exhibition.stats(), aperture: aperture.stats(), ...(scene?.stats() || {}),
+});
 
-  if (screens.length && screens.length === canvases.length) {
-    /* only burn cycles on screens actually in view */
-    const io = new IntersectionObserver((es) => {
-      for (const e of es) {
-        const s = screens.find((x) => x.canvas === e.target);
-        if (s) s.visible = e.isIntersecting;
+function stop() {
+  cancelAnimationFrame(raf);
+  raf = 0;
+  lastFrame = 0;
+}
+function updateSceneControls() {
+  if (motionButton) motionButton.hidden = !scene && !opening.live;
+  if (lightButton) lightButton.hidden = !scene || openingAtHeader;
+  if (hint) hint.hidden = !scene || openingAtHeader;
+}
+
+function warmWorlds() {
+  if (!eligible() || !pageActive || document.hidden || scene || loading) return;
+  if (["loading", "save-data", "reduced-motion"].includes(reason)) boot();
+}
+function updateChapter(index) {
+  if (currentChapter === index) return;
+  currentChapter = index;
+  body.dataset.atlasWorld = String(index);
+  chapterLinks.forEach((link, i) => {
+    if (i === index) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+function readScroll() {
+  exhibition.update();
+  updateDesk();
+  aperture.update();
+  if (inspectedWorld >= 0) {
+    // Larger reading type can make the phone lens taller than the viewport.
+    // Let visitors reach its links before scrolling back into the journey.
+    const readingOverflow = Math.max(0, (lens?.scrollHeight || 0) - innerHeight);
+    const inspectionScroll = scrollY - inspectionOrigin;
+    if (inspectionScroll < -48 || inspectionScroll > readingOverflow + 48) closeInspection(false);
+  }
+  let next = 1;
+  while (next < scrollStops.length && scrollY >= scrollStops[next]) next++;
+  if (next === scrollStops.length) targetProgress = 1;
+  else {
+    const start = scrollStops[next - 1];
+    const fraction = Math.max(0, Math.min(1, (scrollY - start) / (scrollStops[next] - start)));
+    targetProgress = (next - 1 + fraction) / 4;
+  }
+  updateChapter(Math.round(targetProgress * 4));
+  if (reliefCanvas) {
+    const bounds = intro.getBoundingClientRect();
+    openingTravel = Math.max(0, Math.min(1, -bounds.top / Math.max(1, innerHeight * .48)));
+    openingOwnsFrame = inspectedWorld < 0 && bounds.bottom >= innerHeight * .58;
+    const atHeader = inspectedWorld < 0 && bounds.bottom > header.offsetHeight;
+    if (atHeader !== openingAtHeader) {
+      openingAtHeader = atHeader;
+      body.classList.toggle("atlas-opening-visible", atHeader);
+      updateSceneControls();
+    }
+  }
+  body.classList.toggle("atlas-scrolled", scrollY > 32);
+  body.style.setProperty("--atlas-progress", targetProgress.toFixed(4));
+  if (targetProgress > .1) pointerHint?.classList.remove("is-visible");
+  intro?.style.setProperty("--atlas-hero-travel", Math.max(0, Math.min(1, scrollY / Math.max(1, scrollStops[1]))).toFixed(4));
+  if (catalog && main) {
+    const catalogBounds = catalog.getBoundingClientRect();
+    const catalogTop = catalogBounds.top;
+    const start = catalogTop + scrollY - innerHeight * .8;
+    // The pale gallery opens into the viewport using native scroll. No second
+    // animation loop; reading, paused and keyboard paths stay fully exposed.
+    const aperture = !reduced.matches && !paused && innerWidth > 700
+      ? Math.max(0, Math.min(1, catalogTop / Math.max(1, innerHeight * .85))) : 0;
+    catalog.style.setProperty("--gallery-inset", `${(aperture * Math.min(innerWidth * .045, 72)).toFixed(1)}px`);
+    targetAfter = Math.max(0, Math.min(1, (scrollY - start) / Math.max(1, main.offsetHeight - start)));
+    body.classList.toggle("worlds-reading", !!scene && scrollY > start);
+    // The opaque exhibition covers the scene for several reading screens.
+    // Suspend its renderer here without changing the visitor's Pause choice.
+    galleryCovered = catalogTop <= 0 && catalogBounds.bottom >= innerHeight;
+  }
+  wayfinding.update();
+  syncPlayback();
+}
+function updateLandmarks() {
+  updateInspectionDetails();
+  if (!landmarkLayer) return;
+  const visible = !!scene && inspectedWorld < 0 && inspection < .05 && innerWidth > 1050 && progress < .075 && targetProgress < .1;
+  landmarkLayer.hidden = !visible;
+  if (!visible) return;
+  const width = visual.clientWidth;
+  scene.landmarks().forEach((point, index) => {
+    const x = Math.max(30, Math.min(width - 240, point.x + (point.left ? -232 : 98)));
+    const y = Math.max(120, Math.min(innerHeight * .59, point.y - 24));
+    landmarks[index].dataset.side = point.left ? "left" : "right";
+    landmarks[index].style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+  });
+}
+function updateInspectionDetails() {
+  if (!scene || inspectedWorld < 0) return;
+  const angle = Math.round(turn * 180 / Math.PI);
+  if (rotationReadout && angle !== displayedAngle) {
+    rotationReadout.textContent = `${angle > 0 ? "+" : ""}${angle}°`;
+    displayedAngle = angle;
+  }
+  rotationButtons.forEach(button => {
+    button.disabled = Number(button.dataset.lensTurn) < 0 ? targetTurn <= -Math.PI + .001 : targetTurn >= Math.PI - .001;
+  });
+  // Labels are attached to real model positions. Keep them off the copy and
+  // controls; phones use the same readable detail note instead of overlays.
+  const show = detailMode && inspection > .98 && detail > .96 && innerWidth > 1050;
+  if (annotationLayer) annotationLayer.hidden = !show;
+  if (!show) return;
+  scene.annotations(inspectedWorld).forEach((point, i) => {
+    const visible = point.visible && point.x > innerWidth * .49 && point.x < innerWidth - 175
+      && point.y > 175 && point.y < innerHeight - 115;
+    annotations[i].hidden = !visible;
+    if (visible) {
+      const offset = Math.max(255, Math.min(innerHeight - 240, point.y)) - point.y;
+      annotations[i].style.transform = `translate3d(${point.x.toFixed(1)}px, ${point.y.toFixed(1)}px, 0)`;
+      annotations[i].style.setProperty("--annotation-y", `${offset.toFixed(1)}px`);
+      annotations[i].style.setProperty("--annotation-length", `${Math.hypot(11, offset).toFixed(1)}px`);
+      annotations[i].style.setProperty("--annotation-angle", `${Math.atan2(offset, 11).toFixed(3)}rad`);
+    }
+  });
+}
+function measure() {
+  exhibition.measure();
+  if (!visual || !hero) return;
+  const bounds = visual.getBoundingClientRect();
+  try {
+    scene?.resize(bounds.width, bounds.height, Math.min(devicePixelRatio || 1, phone.matches ? 1.75 : 2));
+  } catch (error) { fallback("resize-failed", error); return; }
+  const navHeight = header.offsetHeight;
+  const heroTop = hero.getBoundingClientRect().top + scrollY;
+  scrollStops = [Math.max(0, heroTop - navHeight)];
+  chapters.forEach(chapter => {
+    const category = chapter.querySelector(".worlds__category").getBoundingClientRect();
+    const contentBottom = chapter.lastElementChild.getBoundingClientRect().bottom;
+    const copyHeight = contentBottom - category.top;
+    const readingLine = phone.matches
+      ? Math.max(navHeight + 76, Math.min(innerHeight * .52, innerHeight - 76 - copyHeight))
+      : innerHeight * .34;
+    const position = category.top + scrollY - readingLine;
+    scrollStops.push(Math.max(scrollStops.at(-1) + 1, position));
+  });
+  readScroll();
+  if (paused && scene && !openingOwnsFrame) {
+    try { scene.render({ progress, turn, time: phase, pointer, after, inspection, inspectionStage, night, detail }); }
+    catch (error) { fallback("render-failed", error); }
+  }
+  updateLandmarks();
+}
+function frame(now) {
+  raf = 0;
+  if (!scene || paused || menu?.open || galleryCovered || openingOwnsFrame || !inView || !pageActive || document.hidden) return;
+  // Cap idle rendering at 30 fps; native page scrolling remains independent.
+  if (lastFrame && now - lastFrame < 32) { raf = requestAnimationFrame(frame); return; }
+  const dt = Math.min(.08, lastFrame ? (now - lastFrame) / 1000 : 1 / 30);
+  lastFrame = now;
+  const ease = 1 - Math.exp(-dt * 8);
+  progress += (targetProgress - progress) * ease;
+  after += (targetAfter - after) * ease;
+  turn += (targetTurn - turn) * ease;
+  inspection += ((inspectedWorld >= 0 ? 1 : 0) - inspection) * ease;
+  inspectionStage += (targetInspectionStage - inspectionStage) * ease;
+  night += ((nightEnabled ? 1 : 0) - night) * ease;
+  detail += ((detailMode && inspectedWorld >= 0 ? 1 : 0) - detail) * ease;
+  pointer.forEach((value, i) => { pointer[i] = value + (targetPointer[i] - value) * ease; });
+  phase += dt;
+  try {
+    scene.render({ progress, turn, time: phase, pointer, after, inspection, inspectionStage, night, detail });
+    updateLandmarks();
+    frames++;
+  } catch (error) { fallback("render-failed", error); return; }
+  raf = requestAnimationFrame(frame);
+}
+function syncPlayback() {
+  const inactive = !pageActive || document.hidden || !inView || !!menu?.open;
+  const suspended = inactive || paused;
+  opening.update(eligible(), openingOwnsFrame && !inactive, paused, openingTravel);
+  if (!openingOwnsFrame && !inactive) warmWorlds();
+  if (suspended || openingOwnsFrame || galleryCovered) {
+    if (raf) stop();
+  } else if (scene && !raf) raf = requestAnimationFrame(frame);
+}
+function fallback(why, error) {
+  stop();
+  reason = why;
+  activeLoad?.abort(why);
+  const previous = scene;
+  scene = null;
+  body.classList.remove("worlds-live", "worlds-reading");
+  closeInspection(false);
+  inspection = 0;
+  lensTriggers.forEach(link => {
+    link.removeAttribute("aria-controls");
+    link.removeAttribute("aria-expanded");
+  });
+  highlightWorld(-1);
+  hero?.style.removeProperty("--worlds-bg");
+  updateSceneControls();
+  if (landmarkLayer) landmarkLayer.hidden = true;
+  pressedPointer = null;
+  dragSurface?.classList.remove("is-dragging", "is-selectable");
+  previous?.dispose();
+  measure();
+  if (error) console.warn("[atlas] Using the static illustration:", error.message);
+}
+
+async function boot() {
+  if (!canvas || !hero || !visual || scene || loading || disposed) return;
+  if (reduced.matches) { reason = "reduced-motion"; measure(); return; }
+  if (connection?.saveData) { reason = "save-data"; measure(); return; }
+  loading = true;
+  const request = new AbortController();
+  activeLoad = request;
+  const timeout = setTimeout(() => request.abort(new Error("Atlas loading timed out")), 25000);
+  try {
+    const { createWorlds } = await import(canvas.dataset.scene);
+    request.signal.throwIfAborted();
+    if (!eligible()) return;
+    const next = await createWorlds(canvas, { signal: request.signal });
+    if (!eligible() || request.signal.aborted) { next.dispose(); return; }
+    scene = next;
+    measure();
+    scene.render({ progress: 0, turn: 0, time: 0 });
+    frames++;
+    // Expanding the atlas chapters moves the catalog below them. Keep a visible
+    // fragment at its reading position while promoting the scene to sticky layout.
+    const target = !hasRendered && document.querySelector(":target");
+    const targetBounds = target && !hero.contains(target) && target.getBoundingClientRect();
+    body.classList.add("worlds-live");
+    lensTriggers.forEach(link => {
+      link.setAttribute("aria-controls", "atlas-lens");
+      link.setAttribute("aria-expanded", "false");
+    });
+    reason = "rendered";
+    // Sticky layout changes the reading positions. Remeasure before adopting
+    // the current scroll location, including direct chapter links and reloads.
+    measure();
+    if (!hasRendered) {
+      const index = chapters.findIndex(chapter => "#" + chapter.id === location.hash);
+      if (index >= 0) {
+        window.scrollTo({ top: scrollStops[index + 1], behavior: "instant" });
+        readScroll();
+      } else if (targetBounds && targetBounds.bottom > 0 && targetBounds.top < innerHeight) {
+        window.scrollBy({ top: target.getBoundingClientRect().top - targetBounds.top, behavior: "instant" });
+        readScroll();
       }
-    }, { rootMargin: "120px" });
-    screens.forEach((s) => io.observe(s.canvas));
-
-    const drawAll = (t) => {
-      for (const s of screens) if (s.visible) DRAW[s.kind]?.(s, s.t + t);
-      frames++;
-    };
-    drawAll(0); /* first frame before claiming anything works */
-
-    if (!reduced) {
-      let last = 0;
-      const loop = (ms) => {
-        if (!document.hidden && ms - last >= RENDER_MS) { last = ms; drawAll(ms / 1000); }
-        requestAnimationFrame(loop);
-      };
-      requestAnimationFrame(loop);
-      addEventListener("resize", () => drawAll(performance.now() / 1000));
-    } else {
-      addEventListener("resize", () => drawAll(0));
     }
-
-    startClock();
-    document.body.classList.add("wf-on");           /* honesty marker: screens render */
-
-    /* reveal choreography — armed only here, so no-JS stays visible */
-    if (!reduced) {
-      document.body.classList.add("wf-anim");
-      const rio = new IntersectionObserver((es) => {
-        for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); rio.unobserve(e.target); }
-      }, { threshold: 0.1, rootMargin: "0px 0px -8% 0px" });
-      document.querySelectorAll("[data-wf]").forEach((el) => rio.observe(el));
+    hasRendered = true;
+    progress = targetProgress;
+    after = targetAfter;
+    scene.render({ progress, turn, time: phase, pointer, after, inspection, inspectionStage, night, detail });
+    updateLandmarks();
+    frames++;
+    updateSceneControls();
+    syncPlayback();
+  } catch (error) {
+    if (!disposed && !["reduced-motion", "save-data", "context-lost"].includes(request.signal.reason)) {
+      fallback("unavailable", error);
     }
-  } else {
-    startClock(); /* clock is DOM-only; keep it honest even if canvas fails */
+  } finally {
+    clearTimeout(timeout);
+    if (activeLoad === request) activeLoad = null;
+    loading = false;
+    // A preference may switch off and back on while Draco is decoding.
+    if (eligible() && !scene && ["reduced-motion", "save-data"].includes(request.signal.reason)) queueMicrotask(preferenceChanged);
   }
-} catch (e) {
-  /* any failure: page stays static and fully readable, no wf-on claim */
 }
 
-window.__hubQ = () => ({ frames, screens: document.querySelectorAll("canvas.wf-screen").length, clock: clockTicks });
+motionButton?.addEventListener("click", () => {
+  paused = !paused;
+  body.classList.toggle("worlds-motion-paused", paused);
+  motionButton.setAttribute("aria-pressed", String(paused));
+  motionButton.querySelector("[data-motion-label]").textContent = paused ? "Resume motion" : "Pause motion";
+  motionButton.title = paused ? "Resume motion" : "Pause motion";
+  lens?.querySelector(".atlas-lens__copy").getAnimations().forEach(animation => {
+    if (paused) animation.pause(); else animation.play();
+  });
+  if (paused) {
+    cancelCoverReveal();
+    // Stop any in-flight native chapter or exhibition glide at this position.
+    window.scrollTo({ top: scrollY, left: scrollX, behavior: "instant" });
+    readScroll();
+  } else syncPlayback();
+});
+
+lightButton?.addEventListener("click", () => {
+  if (!scene) return;
+  nightEnabled = !nightEnabled;
+  lightButton.setAttribute("aria-pressed", String(nightEnabled));
+  renderInspectionStill();
+  syncPlayback();
+});
+
+/* The close-up is an inline view of the same atlas, never a modal. Its copy
+   and links come from the readable chapters, so there is one content source. */
+function renderInspectionStill() {
+  if (!paused || !scene) return;
+  inspection = inspectedWorld >= 0 ? 1 : 0;
+  inspectionStage = targetInspectionStage;
+  turn = targetTurn;
+  night = nightEnabled ? 1 : 0;
+  detail = detailMode && inspectedWorld >= 0 ? 1 : 0;
+  try {
+    scene.render({ progress, turn, time: phase, pointer, after, inspection, inspectionStage, night, detail });
+    frames++;
+    updateLandmarks();
+  } catch (error) { fallback("render-failed", error); }
+}
+function inspectWorld(index, trigger) {
+  if (!scene || !lens || index < 0 || index >= chapters.length) return;
+  const wasOpen = inspectedWorld >= 0;
+  const changed = inspectedWorld !== index;
+  if (!wasOpen) {
+    inspectionReturn = trigger || doorLinks[index];
+    inspectionOrigin = scrollY;
+    inspectionStage = index + 1;
+  }
+  inspectedWorld = index;
+  targetInspectionStage = index + 1;
+  if (detailNote) detailNote.textContent = detailNotes[index];
+  annotations.forEach((annotation, i) => {
+    annotation.querySelector("[data-annotation-text]").textContent = featureNames[index][i];
+    annotation.hidden = true;
+  });
+  displayedAngle = null;
+  if (rotationReadout) rotationReadout.textContent = "0°";
+  targetTurn = 0;
+  const chapter = chapters[index];
+  const project = chapter.querySelector("[data-project-open]");
+  const title = chapter.querySelector("h2").textContent.trim();
+  const image = directory?.querySelector(`a[href="${project.getAttribute("href")}"]`)?.closest("[data-project]")?.querySelector("img");
+  lens.className = "atlas-lens " + [...chapter.classList].find(name => name.startsWith("atlas-world--"));
+  lens.querySelector("h2").textContent = title;
+  lens.querySelector("[data-lens-lead]").textContent = chapter.querySelector(".worlds__chapter-lead").textContent;
+  lens.querySelector("[data-lens-description]").textContent = chapter.querySelector("p:not([class])").textContent;
+  lens.querySelector("[data-lens-symbol]").replaceChildren(chapter.querySelector(".worlds__chapter-symbol .atlas-icon").cloneNode(true));
+  lens.querySelector("[data-lens-number]").textContent = String(index + 1).padStart(2, "0");
+  lens.querySelector("[data-lens-project]").href = project.href;
+  lens.querySelector("[data-lens-open]").textContent = project.textContent.replace(/\s+/g, " ").trim();
+  lens.querySelector("[data-lens-route]").textContent = "stackwith.me" + new URL(project.href).pathname;
+  lens.querySelector("[data-lens-story]").href = "#" + chapter.id;
+  if (image) {
+    const thumbnail = lens.querySelector("[data-lens-image]");
+    const request = ++thumbnailRequest;
+    thumbnail.hidden = true;
+    thumbnail.src = image.getAttribute("src");
+    thumbnail.decode().then(() => {
+      if (request === thumbnailRequest) thumbnail.hidden = false;
+    }).catch(() => { /* The project link remains readable without its decorative preview. */ });
+  }
+  lensButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(index === i)));
+  lensTriggers.forEach(link => link.setAttribute("aria-expanded", String(Number(link.dataset.world) === index)));
+  overviewContent.forEach(element => { element.inert = true; });
+  lens.hidden = false;
+  body.classList.add("atlas-inspecting");
+  highlightWorld(index);
+  measure();
+  renderInspectionStill();
+  updateLandmarks();
+  if (!wasOpen) lens.querySelector("h2").focus({ preventScroll: true });
+  else if (changed) {
+    lens.querySelector("[data-lens-status]").textContent = `${title} World ${index + 1} of ${chapters.length}.`;
+    if (!paused && !reduced.matches) {
+      const copy = lens.querySelector(".atlas-lens__copy");
+      copy.getAnimations().forEach(animation => animation.cancel());
+      copy.animate([{ opacity: .35, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+        { duration: 380, easing: "cubic-bezier(.22, 1, .36, 1)" });
+    }
+  }
+  syncPlayback();
+}
+function closeInspection(restoreFocus = true) {
+  cancelCoverReveal();
+  if (inspectedWorld < 0) return;
+  inspectedWorld = -1;
+  detailMode = false;
+  detailButton?.setAttribute("aria-pressed", "false");
+  if (detailNote) detailNote.hidden = true;
+  if (annotationLayer) annotationLayer.hidden = true;
+  body.classList.remove("atlas-inspecting");
+  if (lens) {
+    lens.hidden = true;
+    lens.querySelector("[data-lens-status]").textContent = "";
+    lens.querySelector(".atlas-lens__copy").getAnimations().forEach(animation => animation.cancel());
+  }
+  overviewContent.forEach(element => { element.inert = false; });
+  lensTriggers.forEach(link => link.setAttribute("aria-expanded", "false"));
+  targetTurn = 0;
+  targetPointer.fill(0);
+  highlightWorld(-1);
+  measure();
+  renderInspectionStill();
+  if (restoreFocus) inspectionReturn?.focus({ preventScroll: true });
+  syncPlayback();
+}
+detailButton?.addEventListener("click", () => {
+  if (!scene || inspectedWorld < 0) return;
+  detailMode = !detailMode;
+  detailButton.setAttribute("aria-pressed", String(detailMode));
+  if (detailNote) detailNote.hidden = !detailMode;
+  lens.querySelector("[data-lens-status]").textContent = detailMode
+    ? "Closer view. " + detailNotes[inspectedWorld] : "Full model.";
+  renderInspectionStill();
+  syncPlayback();
+});
+function turnWorld(amount) {
+  if (!scene || inspectedWorld < 0) return;
+  targetTurn = Math.max(-Math.PI, Math.min(Math.PI, amount === 0 ? 0 : targetTurn + amount * Math.PI / 6));
+  targetPointer.fill(0);
+  lens.querySelector("[data-lens-status]").textContent = amount === 0
+    ? "World rotation reset." : `World turned ${Math.round(targetTurn * 180 / Math.PI)} degrees.`;
+  renderInspectionStill();
+  updateInspectionDetails();
+  syncPlayback();
+}
+rotationButtons.forEach(button => button.addEventListener("click", () => turnWorld(Number(button.dataset.lensTurn))));
+resetRotation?.addEventListener("click", () => turnWorld(0));
+lens?.querySelector("[data-lens-close]").addEventListener("click", () => closeInspection());
+lensButtons.forEach((button, index) => button.addEventListener("click", () => inspectWorld(index)));
+lens?.querySelector(".atlas-lens__destinations").addEventListener("keydown", event => {
+  const index = lensButtons.indexOf(document.activeElement);
+  if (index < 0 || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+  event.preventDefault();
+  const next = event.key === "Home" ? 0 : event.key === "End" ? lensButtons.length - 1
+    : (index + (event.key === "ArrowRight" ? 1 : -1) + lensButtons.length) % lensButtons.length;
+  inspectWorld(next);
+  lensButtons[next].focus({ preventScroll: true });
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || (!coverReveal && inspectedWorld < 0) || menu?.open) return;
+  event.preventDefault();
+  closeInspection();
+});
+
+function cancelCoverReveal() {
+  if (!coverReveal) return;
+  clearTimeout(coverRevealTimer);
+  delete coverReveal.dataset.coverLeaving;
+  coverReveal = null;
+}
+
+function enterFromCover(index, link, event, hit) {
+  const cover = link.closest(".atlas-cover");
+  const print = cover?.querySelector(".atlas-relief__print")?.getBoundingClientRect();
+  if (print && print.bottom > header.offsetHeight && (event.detail || hit) && !paused
+      && eligible() && inspectedWorld < 0 && window.CSS?.registerProperty
+      && CSS.supports("mask-image", "radial-gradient(transparent, black)")) {
+    cancelCoverReveal();
+    const box = cover.getBoundingClientRect();
+    const [x, y] = opening.stats().center || (print.width < print.height * .95 ? [.50, .27] : [.685, .344]);
+    cover.style.setProperty("--cover-eye-x", `${print.left - box.left + (hit?.x ?? print.width * x)}px`);
+    cover.style.setProperty("--cover-eye-y", `${print.top - box.top + (hit?.y ?? print.height * y)}px`);
+    cover.style.setProperty("--cover-exit-height", `${box.height}px`);
+    cover.style.setProperty("--cover-exit-radius", `${Math.ceil(Math.hypot(box.width, box.height))}px`);
+    cover.dataset.coverLeaving = "";
+    coverReveal = cover;
+    // Only the departing cover is masked. The chapter renderer stays live
+    // underneath, and keyboard focus moves as soon as the visitor enters.
+    coverRevealTimer = setTimeout(cancelCoverReveal, 490);
+  }
+  inspectWorld(index, link);
+}
+
+// Actual chapter anchors remain usable without JavaScript. With the scene
+// active, align their copy below the pinned art, including keyboard activation.
+function navigateChapter(index) {
+  closeInspection(false);
+  measure();
+  const hash = index ? "#" + chapters[index - 1].id : "#hero";
+  history.replaceState(null, "", hash);
+  const destination = index ? chapters[index - 1] : document.getElementById("hero-title");
+  destination?.focus({ preventScroll: true });
+  highlightWorld(-1);
+  window.scrollTo({ top: scrollStops[index], behavior: paused || reduced.matches ? "instant" : "smooth" });
+}
+document.querySelectorAll("[data-section-link]").forEach(link => {
+  link.addEventListener("click", event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const destination = document.getElementById(link.hash.slice(1));
+    if (!destination) return;
+    event.preventDefault();
+    closeInspection(false);
+    if (menu?.open) {
+      menuFocusTarget = destination;
+      menu.close();
+    } else destination.focus({ preventScroll: true });
+    measure();
+    if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+    const top = destination.getBoundingClientRect().top + scrollY - header.offsetHeight;
+    const instant = event.detail === 0 || !scene || paused || reduced.matches || connection?.saveData;
+    window.scrollTo({ top, behavior: instant ? "instant" : "smooth" });
+  });
+});
+hero?.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener("click", event => {
+    if (!scene || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const index = link.hash === "#hero" ? 0 : chapters.findIndex(chapter => "#" + chapter.id === link.hash) + 1;
+    if (!index && link.hash !== "#hero") return;
+    event.preventDefault();
+    if (link.hasAttribute("data-world")) {
+      enterFromCover(index - 1, link, event);
+      return;
+    }
+    navigateChapter(index);
+  });
+});
+function highlightWorld(index) {
+  if (inspectedWorld >= 0) index = inspectedWorld;
+  scene?.hover(index);
+  landmarks.forEach((link, i) => link.classList.toggle("is-hovered", index === i));
+  chapterLinks.forEach((link, i) => link.classList.toggle("is-previewing", index === i - 1));
+  doorLinks.forEach((link, i) => link.classList.toggle("is-previewing", index === i));
+}
+doorLinks.forEach(link => link.addEventListener("click", event => {
+  if (!scene || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  enterFromCover(Number(link.dataset.world), link, event);
+}));
+[...chapterLinks, ...landmarks, ...doorLinks].forEach(link => {
+  const index = link.hasAttribute("data-world") ? Number(link.dataset.world) : chapters.findIndex(chapter => "#" + chapter.id === link.hash);
+  const highlight = () => { if (!paused) highlightWorld(index); };
+  const clear = () => highlightWorld(-1);
+  link.addEventListener("pointerenter", highlight);
+  link.addEventListener("pointerleave", clear);
+  link.addEventListener("focus", highlight);
+  link.addEventListener("blur", clear);
+});
+for (const link of lensTriggers) {
+  link.addEventListener("pointerenter", warmWorlds, { passive: true });
+  link.addEventListener("focus", warmWorlds);
+}
+function worldAt(event) {
+  if (!scene || inspectedWorld >= 0) return -1;
+  const bounds = dragSurface.getBoundingClientRect();
+  return scene.pick((event.clientX - bounds.left) / bounds.width * 2 - 1,
+    -(event.clientY - bounds.top) / bounds.height * 2 + 1);
+}
+dragSurface?.addEventListener("pointerdown", event => {
+  pointerHint?.classList.remove("is-visible");
+  if (!scene || paused || event.button !== 0) return;
+  pressedPointer = event.pointerId;
+  startX = event.clientX;
+  startY = event.clientY;
+  gestureStart = performance.now();
+  dragged = false;
+  startTurn = targetTurn;
+  dragSurface.setPointerCapture(event.pointerId);
+  dragSurface.classList.add("is-dragging");
+});
+dragSurface?.addEventListener("pointermove", event => {
+  if (!scene || paused) return;
+  if (pressedPointer === event.pointerId) {
+    if (Math.hypot(event.clientX - startX, event.clientY - startY) > 8) dragged = true;
+    const limit = inspectedWorld >= 0 ? Math.PI : .8;
+    targetTurn = Math.max(-limit, Math.min(limit, startTurn + (event.clientX - startX) * (inspectedWorld >= 0 ? .007 : .004)));
+  } else if (event.pointerType === "mouse") {
+    const bounds = dragSurface.getBoundingClientRect();
+    targetPointer[0] = (event.clientX - bounds.left) / bounds.width * 2 - 1;
+    targetPointer[1] = (event.clientY - bounds.top) / bounds.height * 2 - 1;
+    const hovered = worldAt(event);
+    highlightWorld(hovered);
+    dragSurface.classList.toggle("is-selectable", hovered >= 0);
+    if (pointerHint && pointerLabel && !reduced.matches && progress < .1) {
+      pointerLabel.textContent = hovered >= 0 ? `Explore ${chapters[hovered].querySelector("h2").textContent.replace(/\.$/, "")}` : "Drag to turn";
+      pointerHint.style.transform = `translate3d(${Math.min(bounds.width - 190, event.clientX - bounds.left + 18)}px, ${Math.min(bounds.height - 58, event.clientY - bounds.top + 18)}px, 0)`;
+      pointerHint.classList.add("is-visible");
+    } else pointerHint?.classList.remove("is-visible");
+  }
+});
+const releasePointer = event => {
+  if (pressedPointer !== event.pointerId) return;
+  pressedPointer = null;
+  dragSurface.classList.remove("is-dragging");
+  if (event.type === "pointerup" && !dragged && !paused && performance.now() - gestureStart < 650) {
+    const selected = worldAt(event);
+    if (selected >= 0) inspectWorld(selected, doorLinks[selected]);
+  }
+};
+dragSurface?.addEventListener("pointerup", releasePointer);
+dragSurface?.addEventListener("pointercancel", releasePointer);
+dragSurface?.addEventListener("lostpointercapture", releasePointer);
+dragSurface?.addEventListener("pointerleave", () => {
+  pointerHint?.classList.remove("is-visible");
+  targetPointer.fill(0);
+  highlightWorld(-1);
+  dragSurface.classList.remove("is-selectable");
+});
+
+addEventListener("scroll", readScroll, { passive: true });
+addEventListener("resize", measure);
+document.addEventListener("visibilitychange", syncPlayback);
+const observer = new IntersectionObserver(([entry]) => {
+  inView = entry.isIntersecting;
+  syncPlayback();
+}, { rootMargin: "80px" });
+if (main) observer.observe(main);
+const resizeObserver = new ResizeObserver(measure);
+if (visual) resizeObserver.observe(visual);
+canvas?.addEventListener("webglcontextlost", event => {
+  event.preventDefault();
+  fallback("context-lost");
+});
+function preferenceChanged() {
+  if (reduced.matches) fallback("reduced-motion");
+  else if (connection?.saveData) fallback("save-data");
+  else {
+    reason = scene ? "rendered" : "loading";
+    syncPlayback();
+  }
+}
+reduced.addEventListener("change", preferenceChanged);
+connection?.addEventListener("change", preferenceChanged);
+addEventListener("pagehide", event => {
+  cancelCoverReveal();
+  pageActive = false;
+  clearTimeout(warmTimer);
+  warmTimer = 0;
+  syncPlayback();
+  if (!event.persisted) {
+    disposed = true;
+    activeLoad?.abort();
+    opening.update(false, false, true);
+    observer.disconnect();
+    resizeObserver.disconnect();
+    exhibition.dispose();
+    aperture.dispose();
+    scene?.dispose();
+    scene = null;
+  }
+});
+addEventListener("pageshow", () => { pageActive = true; measure(); });
+document.fonts?.ready.then(measure);
+measure();
+if (!eligible()) preferenceChanged();

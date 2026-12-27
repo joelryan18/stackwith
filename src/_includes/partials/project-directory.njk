@@ -1,0 +1,62 @@
+{% from "partials/atlas-icon.njk" import atlasIcon %}
+<div class="atlas-directory atlas-exhibition" id="project-exhibition" data-directory data-exhibition data-exhibition-mode="gallery">
+  <div class="atlas-exhibition__stage" data-exhibition-stage>
+    <div class="atlas-exhibition__viewport" data-exhibition-viewport>
+      <div class="atlas-exhibition__track" data-exhibition-track>
+        {% for project in projects %}
+        {% set exhibit = atlas.projects[project.key] %}
+        <article class="atlas-directory__project atlas-exhibition__panel atlas-world--{{ project.theme }}{% if loop.first %} is-current{% endif %}" data-project="{{ project.key }}" data-exhibition-panel data-atlas-surface id="exhibit-{{ project.key }}" aria-labelledby="project-title-{{ project.key }}" tabindex="-1">
+          <header class="atlas-exhibition__heading">
+            <a class="atlas-directory__entry atlas-exhibition__title-link" href="{{ project.href }}" data-unit="{{ project.key }}" aria-labelledby="project-title-{{ project.key }}" aria-describedby="project-description-{{ project.key }}">
+              <span class="atlas-directory__symbol" aria-hidden="true">{{ atlasIcon(project.theme) }}</span>
+              <h3 id="project-title-{{ project.key }}">{{ project.title }}</h3>
+              <span class="atlas-directory__open" aria-hidden="true">{{ atlasIcon("open") }}</span>
+            </a>
+            <div class="atlas-exhibition__meta">
+              <span class="atlas-exhibition__position"><span class="atlas-exhibition__sr-only">Project </span>{{ project.index }} <span aria-hidden="true">/</span><span class="atlas-exhibition__sr-only"> of </span>{{ projects | length }}</span>
+              <span class="atlas-directory__type">{{ project.type }}</span>
+              <span class="atlas-directory__status">{{ project.status }}</span>
+            </div>
+          </header>
+
+          <figure class="atlas-directory__preview atlas-exhibition__art">
+            <a class="atlas-directory__image" href="{{ project.href }}" aria-label="Open {{ project.title }}">
+              <div class="atlas-directory__screen">
+                <div class="atlas-directory__windowbar" aria-hidden="true"><span>stackwith.me{{ project.href }}</span>{{ atlasIcon(project.theme) }}</div>
+                <img src="{{ project.image }}" alt="{{ project.alt }}" width="1440" height="960" loading="lazy" decoding="async" />
+              </div>
+            </a>
+            <figcaption><span>{{ project.category }}</span><span class="atlas-exhibition__image-action" aria-hidden="true">Take a look {{ atlasIcon("open") }}</span></figcaption>
+          </figure>
+
+          <div class="atlas-exhibition__copy" data-exhibition-content>
+            {% if exhibit %}<p class="atlas-exhibition__invitation">{{ exhibit.invitation }}</p>{% endif %}
+            <p class="atlas-directory__description" id="project-description-{{ project.key }}">{{ project.description }}</p>
+            {% if exhibit %}
+            <ul class="atlas-exhibition__features" aria-label="Things to try in {{ project.title }}">
+              {% for feature in exhibit.features %}<li>{{ feature }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+            <a class="atlas-exhibition__visit" href="{{ project.href }}" data-project-open><span>Open {{ project.title }}</span>{{ atlasIcon("open") }}</a>
+            {% if exhibit %}<a class="atlas-exhibition__story" href="{{ exhibit.story }}">{{ exhibit.storyLabel }} {{ atlasIcon("next") }}</a>{% endif %}
+          </div>
+          {% if exhibit %}<p class="atlas-exhibition__note">{{ exhibit.note }}</p>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="atlas-exhibition__navigation">
+      <p class="atlas-exhibition__counter" aria-label="Exhibition position"><span data-exhibition-current>01</span><span aria-hidden="true"> / {{ projects | length }}</span><span class="atlas-exhibition__sr-only"> of {{ projects | length }}</span></p>
+      <nav class="atlas-exhibition__index" aria-label="Choose a project">
+        {% for project in projects %}
+        <a class="atlas-world--{{ project.theme }}" href="#exhibit-{{ project.key }}" data-exhibition-jump="{{ project.key }}"{% if loop.first %} aria-current="location"{% endif %}>{{ atlasIcon(project.theme) }}<span>{{ project.title }}</span></a>
+        {% endfor %}
+      </nav>
+      <div class="atlas-exhibition__steps">
+        <button class="atlas-exhibition__step" type="button" data-exhibition-prev aria-label="Previous project" hidden>{{ atlasIcon("back") }}</button>
+        <button class="atlas-exhibition__step" type="button" data-exhibition-next aria-label="Next project" hidden>{{ atlasIcon("next") }}</button>
+      </div>
+    </div>
+  </div>
+</div>

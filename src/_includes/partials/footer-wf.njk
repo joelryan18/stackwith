@@ -1,0 +1,30 @@
+{% from "partials/atlas-icon.njk" import atlasIcon %}
+<footer class="atelier-footer atlas-closing" data-atlas-surface>
+  <div class="atlas-closing__inner">
+    <div class="atelier-footer__invitation" data-enter>
+      <h2 class="atlas-closing__title">
+        <a href="/contact.html" class="atelier-footer__hello">
+          <span class="atlas-closing__invitation-copy"><span>Have a project</span> <span>in mind?</span></span>
+          <span class="atelier-footer__arrow" aria-hidden="true">{{ atlasIcon("open") }}</span>
+        </a>
+      </h2>
+      <p>Tell me what you’d like to build.</p>
+    </div>
+    <div class="atelier-footer__index">
+      <div class="atelier-footer__intro">
+        <a href="/" class="atelier-brand" aria-label="stackwith.me home"><b>stackwith.me</b></a>
+        <p>Designed and built in India<br>by Joel Ryan.</p>
+      </div>
+      {% for col in nav.footer %}
+      <div class="atelier-footer__column">
+        <h3>{{ col.heading }}</h3>
+        {% for link in col.links %}<a href="{{ link.href }}">{{ link.label }}</a>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="atelier-footer__base">
+      <span>© <span id="year">2026</span> Joel Ryan</span>
+      <a href="#main" data-back-top>Back to top {{ atlasIcon("next") }}</a>
+    </div>
+  </div>
+</footer>

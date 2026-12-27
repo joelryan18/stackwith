@@ -7,6 +7,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets/video": "assets/video" });
   eleventyConfig.addPassthroughCopy({ "src/assets/3d": "assets/3d" });
 
+  eleventyConfig.addPassthroughCopy({ "src/assets/audio": "assets/audio" });
+  eleventyConfig.addPassthroughCopy({ "src/assets/images": "assets/images" });
+
   // static files
   for (const f of [
     "src/og.png", "src/robots.txt", "src/ads.txt", "src/CNAME", "src/404.html",
@@ -28,6 +31,9 @@ export default function (eleventyConfig) {
   );
 
   eleventyConfig.addFilter("json", (value) => JSON.stringify(value));
+  eleventyConfig.addFilter("shortDate", (value) => new Date(value).toLocaleDateString("en-GB", {
+    day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
+  }));
   eleventyConfig.addFilter("xmlEscape", (value = "") => String(value)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")

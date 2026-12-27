@@ -1,0 +1,353 @@
+/* Large project screens, compact titles and a quiet reading column. Gallery
+   and index share the same content; native reading remains the base. */
+.atlas-editorial.atlas-living .atlas-exhibition {
+  --exhibition-accent: #c3cf91;
+  display: block;
+  position: relative;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: #0b1d1c;
+  scroll-margin-top: var(--nav-height);
+}
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-active="lab"] { --exhibition-accent: #9cdce6; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-active="arena"] { --exhibition-accent: #ff9b70; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-active="axon"] { --exhibition-accent: #b8cddd; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__stage { position: relative; width: 100%; height: auto; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__viewport { width: 100%; overflow: visible; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__track { display: block; width: 100%; transform: none; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__project {
+  --exhibition-paper: #e2e7d7;
+  --exhibition-ink: #233c2d;
+  --exhibition-quiet: #475d48;
+  --exhibition-rule: #9cab8b;
+  --exhibition-window: #263a2d;
+  --exhibition-columns: minmax(0, .3fr) minmax(0, .7fr);
+  --exhibition-art: 2;
+  --exhibition-copy: 1;
+  display: grid;
+  position: relative;
+  grid-template-columns: var(--exhibition-columns);
+  grid-template-rows: auto auto auto;
+  align-items: start;
+  gap: 32px 5%;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: clamp(56px, 5vw, 80px) var(--gutter) clamp(64px, 6vw, 96px);
+  background: var(--exhibition-paper);
+  color: var(--exhibition-ink);
+  scroll-margin-top: calc(var(--nav-height) + 20px);
+}
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-world--lab {
+  --exhibition-paper: #dce7e8;
+  --exhibition-ink: #183a40;
+  --exhibition-quiet: #3d5d62;
+  --exhibition-rule: #91abad;
+  --exhibition-window: #183b43;
+  --exhibition-columns: minmax(0, .7fr) minmax(0, .3fr);
+  --exhibition-art: 1;
+  --exhibition-copy: 2;
+  --exhibition-title-align: left;
+}
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-world--arena {
+  --exhibition-paper: #efdbd0;
+  --exhibition-ink: #452b23;
+  --exhibition-quiet: #674436;
+  --exhibition-rule: #b37660;
+  --exhibition-window: #42271e;
+}
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-world--axon {
+  --exhibition-paper: #dfe7eb;
+  --exhibition-ink: #1c374a;
+  --exhibition-quiet: #415b6c;
+  --exhibition-rule: #8ca4b5;
+  --exhibition-window: #203744;
+  --exhibition-columns: minmax(0, .7fr) minmax(0, .3fr);
+  --exhibition-art: 1;
+  --exhibition-copy: 2;
+}
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__panel ::selection { background: var(--exhibition-ink); color: var(--exhibition-paper); }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__panel :focus-visible { outline-color: var(--exhibition-ink); outline-offset: 6px; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__heading { grid-column: 1 / -1; grid-row: 1; min-width: 0; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__entry {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 24px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--exhibition-ink);
+  text-decoration: none;
+}
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__entry h3 {
+  min-width: 0;
+  margin: 0;
+  font: 500 var(--type-project)/1.08 var(--display);
+  letter-spacing: -.03em;
+  text-wrap: balance;
+  text-align: var(--exhibition-title-align, left);
+}
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__entry:hover h3 { text-decoration: none; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__symbol { display: block; padding: 0; color: inherit; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__symbol .atlas-icon { width: 26px; height: 26px; stroke-width: 1.4; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__open { display: block; margin: 0; color: inherit; transform: none; transition: none; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__open .atlas-icon { width: 44px; height: 44px; stroke-width: 1.2; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__entry:hover .atlas-directory__open { transform: none; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 28px;
+  margin-top: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--exhibition-rule);
+  color: var(--exhibition-quiet);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__position { flex: 0 0 auto; color: var(--exhibition-ink); font-variant-numeric: tabular-nums; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__type { margin: 0; color: inherit; font-size: inherit; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__status { margin-left: auto; color: inherit; font-size: inherit; white-space: normal; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__preview {
+  display: flex;
+  grid-column: var(--exhibition-art);
+  grid-row: 2;
+  flex-direction: column;
+  align-self: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+  color: var(--exhibition-ink);
+  opacity: 1;
+  visibility: visible;
+  clip-path: none;
+  pointer-events: auto;
+}
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__image { display: block; min-width: 0; padding: 0; color: inherit; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__screen {
+  display: block;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--exhibition-window);
+  box-shadow: none;
+  transform: none;
+}
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__windowbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 36px;
+  padding: 9px 16px;
+  background: var(--exhibition-window);
+  color: #e8ede3;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__windowbar > .atlas-icon { width: 18px; height: 18px; margin-left: auto; color: var(--world-accent); }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center top;
+  transform: none;
+  transition: none;
+}
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-world--lab .atlas-directory__image img { object-position: center; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__image:hover img,
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__image:focus-visible img { transform: none; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__preview figcaption {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  min-height: 0;
+  padding: 17px 0 0;
+  color: var(--exhibition-quiet);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__image-action { display: inline-flex; align-items: center; gap: 12px; color: var(--exhibition-ink); }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__image-action .atlas-icon { width: 16px; height: 16px; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__copy { grid-column: var(--exhibition-copy); grid-row: 2; align-self: center; min-width: 0; padding: 0; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__invitation { max-width: 23ch; margin: 0 0 20px; font: 500 var(--type-lead)/1.3 var(--display); letter-spacing: -.015em; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__description { max-width: 48ch; max-height: none; margin: 0; color: var(--exhibition-quiet); font-size: 17px; line-height: 1.7; opacity: 1; transform: none; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__features { margin: 25px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.5; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__features li { padding: 9px 0; border-bottom: 1px solid var(--exhibition-rule); }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__visit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: fit-content;
+  min-height: 50px;
+  margin-top: 26px;
+  padding: 13px 21px;
+  border: 1px solid var(--exhibition-ink);
+  border-radius: 28px;
+  background: var(--exhibition-ink);
+  color: var(--exhibition-paper);
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__visit > .atlas-icon { flex: 0 0 auto; width: 22px; height: 22px; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__visit:hover { background: transparent; color: var(--exhibition-ink); }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__story { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin-top: 7px; padding: 10px 0; color: var(--exhibition-ink); font-size: 14px; line-height: 1.5; text-decoration: none; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__story .atlas-icon { flex: 0 0 auto; width: 18px; height: 18px; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__story:hover { text-decoration: underline; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__note { grid-column: var(--exhibition-art); grid-row: 3; max-width: 70ch; margin: 0; color: var(--exhibition-quiet); font-size: 13px; line-height: 1.65; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__navigation { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 28px; width: 100%; min-height: 116px; padding: 26px var(--gutter); background: #0b1d1c; color: #e8ede3; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__counter { flex: 0 0 auto; margin: 0; color: #a8bfb5; font-size: 12px; font-variant-numeric: tabular-nums; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__counter > [data-exhibition-current] { color: var(--exhibition-accent); }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__index { display: flex; align-items: center; justify-content: center; gap: clamp(20px, 3.6vw, 56px); }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__index > a { display: inline-flex; position: relative; align-items: center; gap: 12px; min-height: 46px; padding: 10px 0; border-bottom: 1px solid transparent; color: #b8ccc3; font-size: 12px; line-height: 1.4; text-decoration: none; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__index > a > .atlas-icon { width: 21px; height: 21px; color: var(--world-accent); }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__index > a[aria-current] { border-bottom-color: var(--world-accent); color: #f0eee5; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__index > a:hover { color: #f0eee5; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__index > a:focus-visible { outline-color: #ff9b70; outline-offset: 6px; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__steps { display: flex; flex: 0 0 auto; gap: 10px; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__step { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; padding: 0; border: 1px solid #67877a; border-radius: 50%; background: transparent; color: #e8ede3; cursor: pointer; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__step > .atlas-icon { width: 22px; height: 22px; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__step:hover:not(:disabled) { background: #e8ede3; color: #0b1d1c; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__step:disabled { opacity: .35; cursor: default; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__step:focus-visible { outline-color: #ff9b70; outline-offset: 5px; }
+.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The controller opts in only when every text block fits the available height. */
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition { height: calc(100svh + var(--exhibition-distance, 0px)); }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__stage { position: sticky; top: 0; height: 100svh; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__viewport { height: 100%; overflow: hidden; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__track { display: flex; width: 100%; height: 100%; transform: translate3d(var(--exhibition-x, 0px), 0, 0); }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-directory__project { flex: 0 0 100%; height: 100svh; min-width: 0; grid-template-rows: auto minmax(0, 1fr) auto; gap: 20px 5%; padding: calc(var(--nav-height) + 20px) var(--gutter) 142px; overflow: hidden; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-directory__entry { grid-template-columns: 26px minmax(0, 1fr) 40px; gap: 20px; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-directory__entry h3 { font-size: var(--type-project); line-height: 1.08; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-directory__symbol .atlas-icon { width: 26px; height: 26px; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-directory__open .atlas-icon { width: 40px; height: 40px; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__meta { margin-top: 13px; padding-bottom: 13px; font-size: 12px; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-directory__preview { min-height: 0; height: 100%; align-self: stretch; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-directory__image { display: flex; flex: 1; align-items: stretch; min-height: 0; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-directory__screen { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-directory__windowbar { flex: 0 0 auto; min-height: 32px; padding-block: 7px; font-size: 11px; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-directory__image img { flex: 1; height: 0; min-height: 0; aspect-ratio: auto; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-directory__preview figcaption { padding-top: 12px; font-size: 12px; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__copy { align-self: center; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__invitation { margin-bottom: 14px; font-size: var(--type-lead); }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-directory__description { font-size: 16px; line-height: 1.65; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__features { margin-top: 17px; font-size: 13px; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__features li { padding-block: 6px; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__visit { min-height: 46px; margin-top: 21px; padding-block: 11px; font-size: 14px; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__story { min-height: 44px; margin-top: 2px; font-size: 13px; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__note { font-size: 12px; }
+.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__navigation { position: absolute; z-index: 3; left: var(--gutter); right: var(--gutter); bottom: 64px; width: auto; min-height: 60px; padding: 7px 20px; }
+@supports (overflow: clip) {
+  .atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__viewport { overflow: clip; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-editorial.atlas-living:not(.worlds-motion-paused) .atlas-exhibition.is-exhibition .atlas-directory__image img {
+    transform: scale(calc(1.04 - var(--exhibit-focus, 1) * .04));
+  }
+}
+
+/* A deliberate compact presentation; the DOM, descriptions and links stay put. */
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__project { grid-template-columns: minmax(150px, .7fr) minmax(0, 1fr) minmax(0, 1.3fr); grid-template-rows: auto auto; gap: 22px 5%; padding-block: 48px; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__heading { grid-column: 2; grid-row: 1; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__entry { grid-template-columns: minmax(0, 1fr) 28px; gap: 16px; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__entry h3 { font-size: clamp(30px, 3vw, 44px); line-height: 1.15; text-align: left; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__symbol { display: none; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__open .atlas-icon { width: 28px; height: 28px; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__meta { flex-wrap: wrap; gap: 10px 18px; margin-top: 20px; padding-bottom: 18px; font-size: 11px; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__type { flex-basis: 100%; order: 3; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__status { margin-left: 0; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__preview { grid-column: 1; grid-row: 1; align-self: start; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__image { padding: 0; background: transparent; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__screen { transform: none; box-shadow: none; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__windowbar { min-height: 32px; padding: 7px 10px; font-size: 11px; overflow-wrap: anywhere; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__windowbar > .atlas-icon { display: none; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__image img { aspect-ratio: 3 / 2; transform: none; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__preview figcaption { font-size: 11px; padding-top: 12px; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__image-action { display: none; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__copy { grid-column: 3; grid-row: 1 / 3; align-self: start; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__invitation { max-width: 24ch; margin-bottom: 14px; font-size: 26px; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__description { max-width: 52ch; font-size: 16px; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__features { margin-top: 16px; font-size: 13px; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__features li { padding-block: 6px; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__visit { min-height: 46px; margin-top: 22px; padding-block: 11px; font-size: 13px; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__story { font-size: 13px; }
+.atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__note { grid-column: 1 / 3; grid-row: 2; max-width: 48ch; }
+
+@media (min-width: 701px) and (max-width: 1099px) {
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__project { --exhibition-columns: minmax(0, .43fr) minmax(0, .57fr); gap: 28px 5%; padding-block: 58px 64px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-world--lab,
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-world--axon { --exhibition-columns: minmax(0, .57fr) minmax(0, .43fr); }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__entry { grid-template-columns: 26px minmax(0, 1fr) 52px; gap: 18px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__entry h3 { font-size: var(--type-project); }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__symbol .atlas-icon { width: 24px; height: 24px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__open .atlas-icon { width: 48px; height: 48px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__invitation { font-size: 25px; margin-bottom: 17px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__description { font-size: 16px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__features { font-size: 13px; margin-top: 19px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__visit { padding-inline: 13px; font-size: 13px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__story { font-size: 13px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__index { gap: 22px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__index > a { gap: 9px; font-size: 11px; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__project { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__heading { grid-column: 1; grid-row: 1; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__preview { grid-column: 1; grid-row: 2; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__copy { grid-column: 2; grid-row: 1 / 4; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__note { grid-column: 1; grid-row: 3; }
+}
+@media (max-width: 700px) {
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__project { --exhibition-title-align: left; display: block; padding: 48px var(--gutter) 56px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__entry { grid-template-columns: minmax(0, 1fr) 34px; gap: 12px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__entry h3 { font-size: clamp(40px, 10.6vw, 62px); line-height: 1.12; text-align: left; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__symbol { display: none; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__open .atlas-icon { width: 34px; height: 34px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__meta { flex-wrap: wrap; gap: 9px 18px; margin-top: 22px; padding-bottom: 20px; font-size: 11px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__type { order: 3; flex-basis: 100%; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__preview { margin-top: 25px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__image { padding: 0; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__windowbar { min-height: 32px; padding: 8px 12px; font-size: 11px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__windowbar > .atlas-icon { width: 16px; height: 16px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__image img { aspect-ratio: 3 / 2; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__preview figcaption { flex-direction: row; padding-top: 13px; font-size: 11px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__copy { padding: 0; margin-top: 32px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__invitation { max-width: 25ch; margin-bottom: 18px; font-size: 26px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__description { max-width: 48ch; font-size: 16px; line-height: 1.7; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__features { margin-top: 23px; font-size: 13px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__visit { margin-top: 26px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__note { max-width: 48ch; margin-top: 26px; font-size: 12px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__navigation { align-items: flex-start; gap: 25px; padding-block: 25px 34px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__counter { padding-top: 14px; font-size: 11px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; justify-content: stretch; gap: 7px 20px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__index > a { gap: 8px; font-size: 11px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__index > a > .atlas-icon { width: 18px; height: 18px; }
+  .atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__steps { display: none; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__project { display: grid; grid-template-columns: 90px minmax(0, 1fr); grid-template-rows: auto auto auto; gap: 20px; padding-block: 34px; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__heading { grid-column: 2; grid-row: 1; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__entry { grid-template-columns: minmax(0, 1fr) 22px; gap: 6px; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__entry h3 { font-size: clamp(27px, 7.5vw, 42px); }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__open .atlas-icon { width: 22px; height: 22px; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__meta { gap: 7px 14px; margin-top: 13px; padding-bottom: 0; border-bottom: 0; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__preview { grid-column: 1; grid-row: 1; margin: 0; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__image { padding: 0; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__windowbar { display: none; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__image img { aspect-ratio: 1; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-directory__preview figcaption { font-size: 11px; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__copy { grid-column: 1 / -1; grid-row: 2; margin: 0; padding-top: 20px; border-top: 1px solid var(--exhibition-rule); }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__invitation { font-size: 25px; }
+  .atlas-editorial.atlas-living .atlas-exhibition[data-exhibition-mode="index"] .atlas-exhibition__note { grid-column: 1 / -1; grid-row: 3; margin: 0; }
+}

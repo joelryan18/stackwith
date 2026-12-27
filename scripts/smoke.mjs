@@ -84,22 +84,27 @@ for (const p of ["/", "/axon.html", "/about.html", "/lab.html", "/game.html", "/
   await evalJs("localStorage.clear()");
 }
 
-/* ---- 2 · hub homepage ("The Workshop Catalog") ---- */
-await go(BASE + "/", 3000);
-check("hub: 3 unit CTAs with correct hrefs", (await evalJs(`[...document.querySelectorAll("a[data-unit]")].map((a) => a.getAttribute("href")).join(",")`)) === "/axon.html,/anime.html,/blog/");
-check("hub: title brand", (await evalJs("document.title")).includes("stackwith.me"));
-check("hub: no nerve canvas", !(await evalJs(`!!document.querySelector(".nerve")`)));
-check("hub: no AXON hero", !(await evalJs(`!!document.querySelector(".hero__title")`)));
-check("hub: nav brand is stackwith.me", (await evalJs(`document.querySelector(".wf-brand b")?.textContent`)) === "STACKWITH.ME");
-check("hub: hero CTAs", (await evalJs(`[...document.querySelectorAll(".wf-hero__acts a")].map((a) => a.getAttribute("href")).join(",")`)) === "/axon.html,#catalog");
-check("hub: 3 device screens present", (await evalJs(`document.querySelectorAll("canvas.wf-screen").length`)) === 3);
-check("hub: workshop booted (honesty marker)", await evalJs(`document.body.classList.contains("wf-on")`));
-check("hub: screens actually draw frames", await evalJs(`new Promise((res) => setTimeout(() => res(window.__hubQ && window.__hubQ().frames > 2), 400))`));
-check("hub: LCD clock is live", await evalJs(`/^\\d{2}:\\d{2}:\\d{2}$/.test(document.getElementById("wfClock")?.textContent || "") && window.__hubQ().clock >= 1`));
-check("hub: honest one-person workshop claim", await evalJs(`document.body.textContent.includes("Joel Ryan") && document.body.textContent.toUpperCase().includes("BUILT IN PUBLIC")`));
-check("hub: QC section has substantive copy", (await evalJs(`document.querySelector(".wf-practice")?.textContent.trim().length`)) >= 400);
-check("hub: 3 field-note rows", (await evalJs(`document.querySelectorAll(".wf-note").length`)) === 3 && (await evalJs(`[...document.querySelectorAll(".wf-note")].every((a) => a.getAttribute("href").startsWith("/blog/"))`)));
-check("hub: footer sitemap links", await evalJs(`["/privacy.html","/terms.html","/about.html","/contact.html","/axon.html","/anime.html","/blog/","/lab.html","/game.html"].every((h) => !!document.querySelector('.wf-foot a[href="' + h + '"]'))`));
+/* ---- 2 · Joel Ryan homepage ---- */
+const hubWait = (expression, timeout = 15000) => evalJs(`new Promise(resolve => { const start = performance.now(); const poll = () => (${expression}) ? resolve(true) : performance.now() - start > ${timeout} ? resolve(false) : setTimeout(poll, 100); poll(); })`);
+const hubReady = () => hubWait("window.__hubQ?.().ready", 30000);
+const reliefReady = () => hubWait("window.__hubQ?.().relief.live");
+await go(BASE + "/", 2500);
+check("hub: the opening renders four project moons", await reliefReady() && await evalJs('window.__hubQ().relief.moons === 4 && window.__hubQ().relief.triangles > 10000 && window.__hubQ().relief.frames > 0 && document.querySelector(".atlas-relief").dataset.live === "true"'));
+check("hub: the chapter scene renders", await hubReady());
+check("hub: four project destinations", (await evalJs('[...document.querySelectorAll("a[data-unit]")].map(a => a.getAttribute("href")).join(",")')) === "/anime.html,/lab.html,/game.html,/axon.html");
+check("hub: four readable story chapters", await evalJs('document.querySelectorAll(".worlds__chapter").length === 4 && [...document.querySelectorAll(".worlds__chapter")].every(c => c.textContent.trim().length > 100 && c.querySelector("a[href]"))'));
+check("hub: brand and hero", await evalJs('document.querySelector(".atelier-brand b").textContent === "stackwith.me" && document.querySelector("h1").textContent.trim() === "Joel Ryan" && document.querySelector(".lake-byline").textContent.trim() === "Creative developer"'));
+check("hub: canonical navigation", (await evalJs('[...document.querySelectorAll(".atelier-nav__links a")].map(a => a.getAttribute("href")).join(",")')) === "/blog/,/#catalog,/about.html,/contact.html");
+check("hub: live marker follows geometry", await evalJs('document.body.classList.contains("worlds-live") && window.__hubQ().frames > 0 && window.__hubQ().drawCalls > 20 && window.__hubQ().worlds === 4'));
+check("hub: authored architecture is loaded locally", await evalJs('window.__hubQ().authoredMeshes > 0 && window.__hubQ().triangles > 50000 && performance.getEntriesByType("resource").some(r => r.name.endsWith("/assets/3d/worlds-atlas.glb"))'));
+
+check("hub: the cookie notice clears project links", await evalJs('document.querySelector(".atlas-doors").getBoundingClientRect().bottom <= document.querySelector(".consent").getBoundingClientRect().top + 1'));
+await evalJs('document.querySelector(".worlds__motion").click();document.querySelector("[data-eclipse]").click()');
+check("hub: paused eclipse", await evalJs('window.__hubQ().relief.eclipse === 1 && document.querySelector("[data-eclipse]").ariaPressed === "true"'));
+await evalJs('document.querySelector("[data-dusk]").click()');
+check("hub: back to dusk", await evalJs('window.__hubQ().relief.eclipse === 0 && document.querySelector("[data-dusk]").ariaPressed === "true"'));
+check("hub: 3 field notes", await evalJs('[...document.querySelectorAll(".atelier-note")].filter(a => a.pathname.startsWith("/blog/")).length === 3'));
+check("hub: footer sitemap", await evalJs('["/privacy.html","/terms.html","/about.html","/contact.html","/axon.html","/anime.html","/blog/","/lab.html","/game.html"].every(h => [...document.querySelectorAll(".atelier-footer a")].some(a => a.getAttribute("href") === h))'));
 
 /* ---- 2b · axon page runtime ---- */
 await go(BASE + "/axon.html", 4000);

@@ -1,184 +1,281 @@
 ---
 layout: layouts/hub.njk
-title: "stackwith.me — browser projects and engineering field notes"
-description: "Joel Ryan's one-person software workshop: interactive browser projects, transparent design showcases, and first-hand engineering notes backed by the code that built them."
-ogTitle: "stackwith.me — software, built like hardware"
+title: "Joel Ryan — Creative Developer · stackwith.me"
+description: "I’m Joel Ryan, a creative developer based in India. Try my browser games, interactive 3D experiments and interfaces, or read how I built them."
+ogTitle: "Joel Ryan — Creative Developer · stackwith.me"
 permalink: "index.html"
 ---
-    <section class="wf-panel wf-section wf-hero">
-      <div class="wf-hero__top" data-wf>
-        <p class="wf-stamp wf-stamp--box">STACKWITH.ME · ONE-PERSON SOFTWARE WORKSHOP</p>
-        <p class="wf-stamp">EST 2026 · BUILT IN PUBLIC</p>
+{% set projects = atlas.worlds %}
+{% from "partials/atlas-icon.njk" import atlasIcon %}
+<section class="worlds" id="hero" aria-labelledby="hero-title">
+  <div class="worlds__stage">
+    <div class="worlds__art">
+      <div class="worlds__visual" aria-hidden="true">
+        <img class="worlds__poster" src="/assets/images/impossible-atlas.webp" width="1000" height="1100" alt="" loading="lazy" fetchpriority="low" />
+        <canvas id="hubgl" data-scene="{{ assets.worlds3d }}"></canvas>
+        <div class="worlds__drag"></div>
+        <span class="atlas-pointer" aria-hidden="true"><span data-pointer-label>Drag to rotate</span>{{ atlasIcon("open") }}</span>
       </div>
-      <div class="wf-hero__grid">
-        <div class="wf-hero__lead">
-          <p class="wf-kicker" data-wf>FIELD CATALOG / WORKSHOP ISSUE 01</p>
-          <h1 class="wf-title" data-wf><span class="ln">Software,</span><span class="ln">built like <em class="etch">hardware.</em></span></h1>
-          <p class="wf-hero__sub" data-wf>Browser software built in public: an autonomous-agent interface study, an anime community tracker, WebGL experiments, a playable arena, and the engineering notes behind them. <b>Joel Ryan designs, builds, tests, and documents the whole workshop.</b> Working code is separated from design targets on every page.</p>
-        </div>
-        <aside class="wf-hero__panel" data-wf aria-label="Workshop index">
-          <p class="wf-stamp">MANUFACTURED AS</p>
-          <ul class="wf-hero__index">
-            <li><b>01</b><span>AXON</span></li>
-            <li><b>02</b><span>STACKIME</span></li>
-            <li><b>03</b><span>FIELD NOTES</span></li>
-          </ul>
-          <p class="wf-hero__note">Precision-built interfaces, honest state, and working systems over theater.</p>
-        </aside>
+      <div class="worlds__landmarks" hidden>
+        <a href="#story-anime" data-world="0" class="atlas-world--anime"><span>{{ atlasIcon("anime") }} Stackime {{ atlasIcon("open") }}</span><small>Discover anime</small></a>
+        <a href="#story-lab" data-world="1" class="atlas-world--lab"><span>{{ atlasIcon("lab") }} The Lab {{ atlasIcon("open") }}</span><small>Play the crystals</small></a>
+        <a href="#story-game" data-world="2" class="atlas-world--arena"><span>{{ atlasIcon("arena") }} The Arena {{ atlasIcon("open") }}</span><small>Play a round</small></a>
+        <a href="#story-software" data-world="3" class="atlas-world--axon"><span>{{ atlasIcon("axon") }} AXON {{ atlasIcon("open") }}</span><small>Explore the interface</small></a>
       </div>
-      <div class="wf-hero__base" data-wf>
-        <div class="wf-hero__acts">
-          <a class="wf-key wf-key--acid" href="/axon.html">Enter AXON <b>→</b></a>
-          <a class="wf-key" href="#catalog">Browse the catalog <b>↓</b></a>
-        </div>
-        <dl class="wf-lcd" aria-label="Workshop status">
-          <div><dt>Local time</dt><dd id="wfClock">--:--:--</dd></div>
-          <div><dt>Projects</dt><dd>4 documented</dd></div>
-          <div><dt>Test suite</dt><dd>300+ checks</dd></div>
-          <div><dt>Field notes</dt><dd>{{ collections.posts | length }} published</dd></div>
-        </dl>
-      </div>
-    </section>
+    </div>
 
-    <section class="wf-units" id="catalog" aria-labelledby="catalog-title">
-      <div class="wf-head" data-wf>
-        <div>
-          <p class="wf-stamp">[ PROJECT CATALOG ]</p>
-          <h2 class="wf-h2" id="catalog-title">Three doors into the workshop.</h2>
+    <div class="worlds__intro">
+      <div class="atlas-cover" data-atlas-surface>
+        <div class="atlas-cover__spread">
+          <div class="lake-byline"><svg aria-hidden="true" viewBox="0 0 32 32" width="26" height="26" fill="currentColor">
+            <path d="M16 0c1 13 3 15 16 16C19 17 17 19 16 32 15 19 13 17 0 16 13 15 15 13 16 0Z"/>
+            <path d="M6 6l10 8L26 6l-8 10 8 10-10-8-10 8 8-10Z"/>
+          </svg>Creative developer</div>
+          <h1 id="hero-title" tabindex="-1"><span>Joel</span> <span>Ryan<i aria-hidden="true"></i></span></h1>
+          <div class="worlds__description" data-intro>
+            <p class="work-role">Creative developer</p>
+            <p>I build games, tools and 3D&nbsp;experiments for the web.</p>
+            <div class="worlds__actions">
+              <a class="atelier-button atlas-enter" href="#story-anime"><span>Explore my work</span><span class="atelier-button__arrow">{{ atlasIcon("down") }}</span></a>
+              <a class="work-contact" href="/contact.html">Get in touch {{ atlasIcon("open") }}</a>
+              <span class="lake-invite" hidden>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1c0 6.5 3.5 10 10 10-6.5 0-10 3.5-10 10 0-6.5-3.5-10-10-10 6.5 0 10-3.5 10-10Z"/><path d="M4 16v6m-3-3h6"/></svg>
+                Tap the sky for a star or touch the lake
+              </span>
+            </div>
+          </div>
         </div>
-        <p class="wf-stamp">REAL CODE · CLEAR LABELS · SAME DESK</p>
+        <figure class="atlas-relief">
+          <div class="atlas-relief__print">
+            <picture>
+              <source media="(max-aspect-ratio: 3/4)" srcset="/assets/images/joel-lake-portrait.webp" />
+              <img src="/assets/images/joel-lake.webp" width="1536" height="900" fetchpriority="high" alt="A ringed planet rises above a mountain lake at dusk." />
+            </picture>
+            <canvas id="atlas-relief-canvas" data-view="eclipse" data-scene="{{ assets.atlasrelief }}" aria-hidden="true"></canvas>
+          <span class="atlas-moon-target" data-moon-target aria-hidden="true" hidden>
+            <span class="atlas-moon-label" data-moon-label></span>
+          </span>
+          </div>
+          <figcaption class="atlas-relief__caption">
+            <span class="atlas-relief__legend" aria-hidden="true"><span data-relief-figure></span><span data-relief-title></span></span>
+            <span class="atlas-relief__tools" role="group" aria-label="3D controls" hidden>
+              <span class="atlas-relief__gesture" aria-hidden="true">
+                <svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="16" cy="12" r="8.8"/><path d="M9 7.8C4.2 8.6 1 10.2 1 12c0 2.6 6.7 4.8 15 4.8s15-2.2 15-4.8c0-1.7-3.2-3.4-8-4.2M13 14l3.4 2.8-3.4 2.8"/></svg>
+                <span class="spin-hint">Drag to orbit</span><span class="pick-hint">Pick a part</span>
+              </span>
+              <button data-relief-turn="-1" type="button" aria-label="Rotate left">{{ atlasIcon("back") }}</button>
+              <button data-relief-turn="1" type="button" aria-label="Rotate right">{{ atlasIcon("next") }}</button>
+              <button type="button" class="work-split" data-split aria-pressed="false" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+                <span>Pull apart</span><span>Assemble</span>
+              </button>
+              <button id="atlas-relief-unfold" hidden type="button" aria-pressed="false" aria-label="Fly through rings" title="Fly through rings">
+                <span class="lake-lift">Fly<span> through rings</span></span><span class="lake-land">Return<span> to shore</span></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10 21 3l-7 18-3-8-8-3Zm8 3L21 3M6 15l-3 3m5 0-2 2"/></svg>
+              </button>
+            </span>
+            <button class="lake-camera" type="button" title="Photo mode" aria-label="Photo mode" aria-pressed="false" aria-controls="lake-exposure" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"><path d="M3 6.5h4L9 4h6l2 2.5h4a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4.1"/></svg>
+            </button>
+            <div class="lake-light" role="group" aria-label="Lighting" hidden>
+              <button type="button" data-dusk aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16h20M6 20h12M6 16a6 6 0 0 1 12 0M12 3v3m7 3 2-2M5 9 3 7"/></svg>Dusk
+              </button>
+              <button type="button" class="atlas-eclipse" data-eclipse aria-pressed="false" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.1A9 9 0 0 1 9.9 3.3a9 9 0 1 0 10.8 10.8Z"/></svg>Eclipse
+              </button>
+            </div>
+          </figcaption>
+          <div class="lake-exposure" id="lake-exposure" hidden>
+            <button type="button" data-end-photo>{{ atlasIcon("back") }} Back</button>
+            <label><span>Dusk</span><input type="range" min="0" max="100" value="0" aria-label="Eclipse progress" /><span>Eclipse</span></label>
+            <button type="button" data-save-photo>Save photo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="18" height="18" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M4 16v5h16v-5"/></svg></button>
+            <span role="status" class="lake-status"></span>
+          </div>
+        </figure>
+        <div class="atlas-cover__index">
+          <div class="work-caption">
+            <span>Selected projects</span>
+            <span class="work-caption__rule" aria-hidden="true"></span>
+            <a href="#catalog">All projects {{ atlasIcon("open") }}</a>
+          </div>
+          <nav class="atlas-doors" aria-label="Selected projects" style="--moons:url(/assets/images/atlas-moons.webp)">
+            {% for project in projects %}
+            <a class="atlas-door atlas-world--{{ project.theme }}" href="{{ project.href }}" data-world="{{ loop.index0 }}" aria-label="Explore {{ project.title }}">
+              <span class="work-shot" data-shot="/assets/images/joel-{{ project.key }}.webp" aria-hidden="true"></span>
+              <span class="atlas-door__copy"><span class="atlas-door__title">{{ project.title }}</span><span class="atlas-door__type">{{ atlas.projects[project.key].action }}</span></span>
+              <span class="atlas-door__arrow">{{ atlasIcon("open") }}</span>
+            </a>
+            {% endfor %}
+          </nav>
+        </div>
       </div>
 
-      <article class="wf-unit" data-wf>
-        <div class="wf-unit__meta">
-          <div class="wf-unit__id">
-            <p class="wf-stamp wf-stamp--box">UNIT 01</p>
-            <p class="wf-stamp">SN 2026-07-05</p>
-          </div>
-          <div>
-            <h3 class="wf-unit__name">AXON</h3>
-            <p class="wf-unit__role">Autonomous-agent interface study</p>
-          </div>
-          <p class="wf-unit__desc">A design showcase for how an inspectable agent product could explain sensing, planning, guarded action, and audit traces. The interface is real; the autonomous-agent service it depicts is not offered as working software.</p>
-          <dl class="wf-spec">
-            <div><dt>Function</dt><dd>Product concept + interactive trace demo</dd></div>
-            <div><dt>Interface</dt><dd>Eleventy, GSAP, Three.js</dd></div>
-            <div><dt>Support</dt><dd>Optional one-time supporter pass</dd></div>
-            <div><dt>Status</dt><dd>Design showcase, clearly labelled</dd></div>
-          </dl>
-          <a class="wf-key" href="/axon.html" data-unit="axon">Open unit 01 <b>→</b></a>
-        </div>
-        <div class="wf-unit__bay">
-          <div class="wf-face">
-            <i class="wf-screw"></i><i class="wf-screw"></i>
-            <div class="wf-face__bar"><span class="wf-led" aria-hidden="true"></span><b>AXON</b><i>MODEL AX-01</i></div>
-            <div class="wf-face__screen"><canvas class="wf-screen" data-screen="scope" aria-hidden="true"></canvas></div>
-            <div class="wf-face__foot"><span>Reasoning trace</span><span class="wf-face__vents" aria-hidden="true"></span></div>
+      <section class="atlas-lens atlas-world--anime" id="atlas-lens" aria-labelledby="atlas-lens-title" hidden>
+        <div class="atlas-lens__top">
+          <button class="atlas-lens__back" type="button" data-lens-close>{{ atlasIcon("back") }} Back to home</button>
+          <div class="atlas-lens__tools">
+            <button class="atlas-lens__detail" type="button" data-lens-detail aria-pressed="false">{{ atlasIcon("detail") }}<span>Closer look</span></button>
+            <span class="atlas-lens__position" aria-hidden="true"><span data-lens-number>01</span> / 04</span>
           </div>
         </div>
-      </article>
+        <div class="atlas-lens__orbit" role="group" aria-label="Rotate the model">
+          <button type="button" data-lens-turn="-1" aria-label="Rotate model left">{{ atlasIcon("turn-left") }}</button>
+          <button class="atlas-lens__orientation" type="button" data-lens-reset aria-label="Reset world rotation"><span data-lens-angle>0°</span><span class="atlas-lens__reset-label">Reset view</span></button>
+          <button type="button" data-lens-turn="1" aria-label="Rotate model right">{{ atlasIcon("turn-right") }}</button>
+        </div>
+        <div class="atlas-lens__annotations" aria-hidden="true" hidden>
+          <span class="atlas-annotation"><i></i><span data-annotation-text></span></span>
+          <span class="atlas-annotation"><i></i><span data-annotation-text></span></span>
+        </div>
+        <div class="atlas-lens__copy">
+          <div class="atlas-lens__title-line"><span class="atlas-lens__symbol" data-lens-symbol aria-hidden="true"></span><h2 id="atlas-lens-title" tabindex="-1">Stackime.</h2></div>
+          <p class="atlas-lens__lead" data-lens-lead></p>
+          <p class="atlas-lens__description" data-lens-description></p>
+          <a class="atlas-lens__open" href="/anime.html" data-lens-project>
+            <span class="atlas-lens__thumbnail"><img src="/assets/images/project-anime.webp" width="120" height="80" alt="" decoding="async" data-lens-image /></span>
+            <span class="atlas-lens__link-copy"><strong data-lens-open>Open Stackime</strong><small data-lens-route>stackwith.me/anime.html</small></span>
+            {{ atlasIcon("open") }}
+          </a>
+          <a class="atlas-lens__story" href="#story-anime" data-lens-story>Read the project story {{ atlasIcon("down") }}</a>
+        </div>
+        <p class="atlas-lens__detail-note" data-lens-detail-note hidden></p>
+        <div class="atlas-lens__destinations" role="group" aria-label="Choose a project">
+          <button class="atlas-world--anime" type="button" data-lens-world="0" aria-pressed="true">{{ atlasIcon("anime") }}<span>Stackime</span></button>
+          <button class="atlas-world--lab" type="button" data-lens-world="1" aria-pressed="false">{{ atlasIcon("lab") }}<span>The Lab</span></button>
+          <button class="atlas-world--arena" type="button" data-lens-world="2" aria-pressed="false">{{ atlasIcon("arena") }}<span>The Arena</span></button>
+          <button class="atlas-world--axon" type="button" data-lens-world="3" aria-pressed="false">{{ atlasIcon("axon") }}<span>AXON</span></button>
+        </div>
+        <p class="atlas-lens__instruction">Drag to rotate the model.</p>
+        <p class="atlas-lens__status" role="status" aria-live="polite" aria-atomic="true" data-lens-status></p>
+      </section>
+    </div>
 
-      <article class="wf-unit" data-wf>
-        <div class="wf-unit__meta">
-          <div class="wf-unit__id">
-            <p class="wf-stamp wf-stamp--box">UNIT 02</p>
-            <p class="wf-stamp">SN 2026-07-08</p>
-          </div>
-          <div>
-            <h3 class="wf-unit__name">STACKIME</h3>
-            <p class="wf-unit__role">Anime tracker · community catalog</p>
-          </div>
-          <p class="wf-unit__desc">Track what you watch and browse a shared community catalog. Discover what's trending and airing through live AniList data — no account needed to look around, Google sign-in to keep your own list.</p>
-          <dl class="wf-spec">
-            <div><dt>Function</dt><dd>Personal lists + public catalog</dd></div>
-            <div><dt>Data</dt><dd>AniList GraphQL, live</dd></div>
-            <div><dt>Browsing</dt><dd>Open — no account required</dd></div>
-            <div><dt>Lists</dt><dd>Per-user, Google sign-in</dd></div>
-          </dl>
-          <a class="wf-key" href="/anime.html" data-unit="stackime">Open unit 02 <b>→</b></a>
-        </div>
-        <div class="wf-unit__bay">
-          <div class="wf-face">
-            <i class="wf-screw"></i><i class="wf-screw"></i>
-            <div class="wf-face__bar"><span class="wf-led" aria-hidden="true"></span><b>STACKIME</b><i>MODEL SK-02</i></div>
-            <div class="wf-face__screen"><canvas class="wf-screen" data-screen="wave" aria-hidden="true"></canvas></div>
-            <div class="wf-face__foot"><span>Now airing</span><span class="wf-face__vents" aria-hidden="true"></span></div>
-          </div>
-        </div>
-      </article>
+    <nav class="worlds__map" aria-label="Explore the projects">
+      <a class="atlas-world--all" href="#hero" aria-current="location">{{ atlasIcon("atlas") }}<span class="worlds__map-label"><span>Home</span><small>All projects</small></span></a>
+      <a class="atlas-world--anime" href="#story-anime">{{ atlasIcon("anime") }}<span class="worlds__map-label"><span>Stackime</span><small>Anime</small></span></a>
+      <a class="atlas-world--lab" href="#story-lab">{{ atlasIcon("lab") }}<span class="worlds__map-label"><span>Lab</span><small>Explore</small></span></a>
+      <a class="atlas-world--arena" href="#story-game">{{ atlasIcon("arena") }}<span class="worlds__map-label"><span>Arena</span><small>Play</small></span></a>
+      <a class="atlas-world--axon" href="#story-software">{{ atlasIcon("axon") }}<span class="worlds__map-label"><span>AXON</span><small>Design</small></span></a>
+    </nav>
 
-      <article class="wf-unit" data-wf>
-        <div class="wf-unit__meta">
-          <div class="wf-unit__id">
-            <p class="wf-stamp wf-stamp--box">UNIT 03</p>
-            <p class="wf-stamp">SN 2026-05-28</p>
-          </div>
-          <div>
-            <h3 class="wf-unit__name">FIELD NOTES</h3>
-            <p class="wf-unit__role">Engineering blog</p>
-          </div>
-          <p class="wf-unit__desc">First-hand notes from the repository: browser fallbacks, WebGL performance, asset compression, security boundaries, testing, and the design reasoning behind AXON. Each note names what is implemented and what remains illustrative.</p>
-          <dl class="wf-spec">
-            <div><dt>Function</dt><dd>Evidence-backed engineering notes</dd></div>
-            <div><dt>Volume</dt><dd>{{ collections.posts | length }} articles published</dd></div>
-            <div><dt>Author</dt><dd>Joel Ryan</dd></div>
-            <div><dt>Paywall</dt><dd>None</dd></div>
-          </dl>
-          <a class="wf-key" href="/blog/" data-unit="blog">Open unit 03 <b>→</b></a>
-        </div>
-        <div class="wf-unit__bay">
-          <div class="wf-face">
-            <i class="wf-screw"></i><i class="wf-screw"></i>
-            <div class="wf-face__bar"><span class="wf-led" aria-hidden="true"></span><b>FIELD NOTES</b><i>MODEL FN-03</i></div>
-            <div class="wf-face__screen"><canvas class="wf-screen" data-screen="feed" aria-hidden="true"></canvas></div>
-            <div class="wf-face__foot"><span>Printing latest</span><span class="wf-face__vents" aria-hidden="true"></span></div>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <section class="wf-panel wf-section wf-practice" aria-labelledby="practice-title">
-      <div class="wf-head wf-head--flush" data-wf>
-        <div>
-          <p class="wf-stamp">[ QUALITY CONTROL ]</p>
-          <h2 class="wf-h2" id="practice-title">How the workshop runs.</h2>
-        </div>
-        <p class="wf-stamp">EVERY UNIT · EVERY SHIP</p>
+    <article class="worlds__chapter atlas-world--anime" id="story-anime" data-story="0" aria-labelledby="story-anime-title" tabindex="-1">
+      <span class="worlds__chapter-symbol" aria-hidden="true">{{ atlasIcon("anime") }}</span>
+      <h2 id="story-anime-title">Stackime.</h2>
+      <p class="worlds__category"><span aria-hidden="true">01 / 04</span> Anime discovery &amp; tracking</p>
+      <p class="worlds__chapter-lead">Find a series on someone else’s shelf.</p>
+      <p>Browse the community shelf for a series you’ve missed. Save it to your list and pick up where you left off after each episode.</p>
+      <div class="worlds__chapter-actions">
+        <a class="atelier-button" href="/anime.html" data-project-open>Open Stackime {{ atlasIcon("open") }}</a>
+        <a class="worlds__next" href="#story-lab" aria-label="Next project: The Lab">Next: The Lab {{ atlasIcon("next") }}</a>
       </div>
-      <div class="wf-practice__grid wf-practice__copy">
-        <div class="wf-qc" data-wf>
-          <div class="wf-qc__row"><b>Written down first</b><span class="wf-qc__pass">QC · PASS</span></div>
-          <p>Plans and specs are committed to the repository before the code that implements them. When a build deviates from its plan, the deviation is recorded inline — and the blog documents what actually happened afterwards, including the mistakes and the dead ends.</p>
-        </div>
-        <div class="wf-qc" data-wf>
-          <div class="wf-qc__row"><b>Tested before deploy</b><span class="wf-qc__pass">QC · PASS</span></div>
-          <p>Every push runs a browser-level smoke suite across every page of this site — 266 checks as of July 2026, from checkout flows to WebGL boot markers. If a single check fails, nothing goes live. The suite count on this page is updated when the suite changes.</p>
-        </div>
-        <div class="wf-qc" data-wf>
-          <div class="wf-qc__row"><b>Honest by default</b><span class="wf-qc__pass">QC · PASS</span></div>
-          <p>Prices are exact, limits are stated, and "coming soon" means a disabled button — not a mailing-list trap. Copy is held to the same tolerance as the code: if a feature isn't finished, the page says so instead of pretending it exists.</p>
+    </article>
+
+    <article class="worlds__chapter atlas-world--lab" id="story-lab" data-story="1" aria-labelledby="story-lab-title" tabindex="-1">
+      <span class="worlds__chapter-symbol" aria-hidden="true">{{ atlasIcon("lab") }}</span>
+      <h2 id="story-lab-title">The Lab.</h2>
+      <p class="worlds__category"><span aria-hidden="true">02 / 04</span> An interactive 3D experiment</p>
+      <p class="worlds__chapter-lead">Play the crystals.</p>
+      <p>Scroll down the shaft of Deep Signal. Run a finger across the crystals to hear them chime, then hold the core and release a shockwave.</p>
+      <div class="worlds__chapter-actions">
+        <a class="atelier-button" href="/lab.html" data-project-open>Explore the Lab {{ atlasIcon("open") }}</a>
+        <a class="worlds__next" href="#story-game" aria-label="Next project: The Arena">Next: The Arena {{ atlasIcon("next") }}</a>
+      </div>
+    </article>
+
+    <article class="worlds__chapter atlas-world--arena" id="story-game" data-story="2" aria-labelledby="story-game-title" tabindex="-1">
+      <span class="worlds__chapter-symbol" aria-hidden="true">{{ atlasIcon("arena") }}</span>
+      <h2 id="story-game-title">The Arena.</h2>
+      <p class="worlds__category"><span aria-hidden="true">03 / 04</span> A multiplayer browser game</p>
+      <p class="worlds__chapter-lead">One room code gets your friends into the match.</p>
+      <p>Practise against bots or share a room code with up to three friends. Choose battle royale or a six-on-six team match.</p>
+      <div class="worlds__chapter-actions">
+        <a class="atelier-button" href="/game.html" data-project-open>Play the Arena {{ atlasIcon("open") }}</a>
+        <a class="worlds__next" href="#story-software" aria-label="Next project: AXON">Next: AXON {{ atlasIcon("next") }}</a>
+      </div>
+    </article>
+
+    <article class="worlds__chapter atlas-world--axon" id="story-software" data-story="3" aria-labelledby="story-software-title" tabindex="-1">
+      <span class="worlds__chapter-symbol" aria-hidden="true">{{ atlasIcon("axon") }}</span>
+      <h2 id="story-software-title">AXON.</h2>
+      <p class="worlds__category"><span aria-hidden="true">04 / 04</span> A product interface study</p>
+      <p class="worlds__chapter-lead">Where should an AI stop?</p>
+      <p>Follow a simulated task from the first instruction through planning and action. Inspect the safeguards and read the reasoning behind each step.</p>
+      <div class="worlds__chapter-actions">
+        <a class="atelier-button" href="/axon.html" data-project-open>Inspect AXON {{ atlasIcon("open") }}</a>
+        <a class="worlds__next" href="#catalog">Browse projects {{ atlasIcon("next") }}</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="atelier-work atlas-catalog" id="catalog" aria-labelledby="catalog-title" tabindex="-1" data-atlas-surface>
+  <div class="atelier-wrap atlas-catalog__opening">
+    <div class="atlas-catalog__composition" data-atlas-aperture>
+      <div class="atelier-section-head">
+        <h2 id="catalog-title"><span>Selected</span> <span>projects.</span></h2>
+        <div class="atlas-directory-intro">
+          <p class="atelier-section-intro">Open a project or read how I built it.</p>
         </div>
       </div>
-    </section>
-
-    <section class="wf-notes" aria-labelledby="notes-title">
-      <div class="wf-head" data-wf>
-        <div>
-          <p class="wf-stamp">[ FIELD NOTES ]</p>
-          <h2 class="wf-h2" id="notes-title">Latest from the bench.</h2>
-        </div>
-        <a class="wf-notes__all" href="/blog/">All notes →</a>
+      {% include "partials/atlas-aperture.njk" %}
+    </div>
+    <div class="atlas-catalog__toolbar">
+      <p>Browse all four projects</p>
+      <div class="atlas-catalog__views" role="group" aria-label="Project presentation" data-exhibition-views hidden>
+        <button type="button" data-exhibition-view="gallery" aria-pressed="true" aria-controls="project-exhibition">Gallery</button>
+        <button type="button" data-exhibition-view="index" aria-pressed="false" aria-controls="project-exhibition">Index</button>
       </div>
-      <div class="wf-notes__list" data-wf>
-      {% for post in collections.posts | reverse %}
-        {% if loop.index <= 3 %}
-        <a class="wf-note" href="{{ post.url }}">
-          <time datetime="{{ post.data.published }}">{{ post.data.published }}</time>
-          <h3>{{ post.data.headline or post.data.title }}</h3>
-          <span class="wf-note__go" aria-hidden="true">↗</span>
-          <p>{{ post.data.excerpt }}</p>
-        </a>
-        {% endif %}
+    </div>
+  </div>
+  {% include "partials/project-directory.njk" %}
+</section>
+
+<section class="atelier-about atelier-wrap atlas-workshop" id="practice" aria-labelledby="practice-title" tabindex="-1" data-atlas-surface>
+  <h2 class="atlas-workshop__title" id="practice-title"><span>About</span> <span class="atelier-about__word">me.</span></h2>
+  <div class="atelier-about__main">
+    <div class="atelier-about__copy">
+      <p>I’m Joel, a creative developer based in India. This is where I share the things I make and the code behind them.</p>
+      <p>How long should a crystal ring after you tap it? That’s the kind of question I get to play with in the Lab.</p>
+      <a class="atelier-text-link" href="/about.html">More about me {{ atlasIcon("open") }}</a>
+    </div>
+  </div>
+  <div class="atelier-about__aside">
+    <nav class="atlas-tabs" id="atlas-tabs" aria-label="A few of my open tabs">
+      {% for project in projects %}
+      <a class="atlas-tab atlas-world--{{ project.theme }}" href="{{ project.href }}" style="--tab-order: {{ loop.index0 }};" aria-label="Open {{ project.title }}">
+        <span class="atlas-tab__bar">{{ atlasIcon(project.theme) }}<span>{{ project.title }}</span>{{ atlasIcon("open") }}</span>
+        <img src="{{ project.image }}" alt="" width="1440" height="960" loading="lazy" decoding="async" />
+      </a>
       {% endfor %}
+    </nav>
+    <div class="atlas-workshop__desk-footer">
+      <p>A few of my open tabs.</p>
+      <button class="atlas-desk-toggle" type="button" aria-controls="atlas-tabs" data-desk-toggle hidden><span data-desk-label>Show all tabs</span>{{ atlasIcon("detail") }}</button>
+    </div>
+  </div>
+</section>
+
+<section class="atelier-notes atelier-wrap atlas-journal" id="notes" aria-labelledby="notes-title" tabindex="-1" data-atlas-surface>
+  <div class="atelier-section-head">
+    <h2 id="notes-title"><span>Field</span> <span>notes.</span></h2>
+    <a class="atelier-text-link" href="/blog/">All notes {{ atlasIcon("open") }}</a>
+  </div>
+  <div class="atelier-notes__list">
+    {% for post in collections.posts | reverse %}
+    {% if loop.index <= 3 %}
+    <a class="atelier-note atlas-journal__entry{% if loop.first %} atlas-journal__entry--lead{% endif %}" href="{{ post.url }}" aria-labelledby="home-note-title-{{ loop.index }}" aria-describedby="home-note-excerpt-{{ loop.index }}">
+      <h3 id="home-note-title-{{ loop.index }}">{{ post.data.headline or post.data.title }}</h3>
+      <p class="atlas-journal__excerpt" id="home-note-excerpt-{{ loop.index }}">{{ post.data.excerpt or post.data.description }}</p>
+      <div class="atlas-journal__footer">
+        <div class="atlas-journal__meta">
+          <span class="atelier-note__category">{{ post.data.category or "Engineering" }}</span>
+          <time datetime="{{ post.data.published }}">{{ post.data.published | shortDate }}</time>
+        </div>
+        <span class="atlas-journal__open" aria-hidden="true"><span>Read note</span><span class="atelier-note__arrow">{{ atlasIcon("open") }}</span></span>
       </div>
-    </section>
+    </a>
+    {% endif %}
+    {% endfor %}
+  </div>
+</section>

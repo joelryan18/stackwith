@@ -1,0 +1,123 @@
+/* The gallery steps out of the editorial gutter into a full-width exhibition. */
+.atlas-editorial.atlas-living .atelier-work.atlas-catalog {
+  padding-block: clamp(84px, 10vw, 160px) 0;
+}
+.atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__opening {
+  max-width: 1800px;
+  padding-bottom: clamp(54px, 6vw, 96px);
+}
+.atlas-editorial.atlas-living .atlas-catalog .atelier-section-head {
+  margin-bottom: 0;
+}
+.atlas-editorial.atlas-living .atlas-catalog .atelier-section-head h2 > span {
+  display: block;
+}
+.atlas-editorial.atlas-living .atlas-catalog .atelier-section-head h2 > span:last-child {
+  color: var(--studio-ink);
+}
+.atlas-editorial.atlas-living .atlas-catalog .atlas-directory-intro {
+  max-width: 29ch;
+  padding-bottom: 5px;
+}
+.atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: clamp(40px, 5vw, 72px);
+  padding-top: 22px;
+  border-top: 1px solid var(--studio-line);
+}
+.atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__toolbar > p {
+  margin: 0;
+  color: var(--studio-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__views {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+.atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__views button {
+  min-width: 84px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1px solid #829e91;
+  border-radius: 24px;
+  background: transparent;
+  color: #173b34;
+  font: 500 13px/1.4 var(--body);
+  cursor: pointer;
+}
+.atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__views button:hover { border-color: #173b34; }
+.atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__views button[aria-pressed="true"] { border-color: #173b34; background: #173b34; color: #e8ede3; }
+.atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__views button:focus-visible { outline: 2px solid #173b34; outline-offset: 5px; }
+
+.atlas-stella {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+  grid-template-rows: 1fr auto 1fr;
+  gap: 14px 6%;
+  margin-top: clamp(32px, 4vw, 64px);
+  padding: clamp(24px, 3vw, 48px) clamp(24px, 5vw, 80px);
+  scroll-margin-top: calc(var(--nav-height) + 16px);
+  background: radial-gradient(ellipse at 78% 55%, #272634, #0c0d14 64%);
+  color: #f4f1e9;
+  text-decoration: none;
+}
+.atlas-stella__title {
+  align-self: end;
+  margin: 0;
+  font: 750 clamp(42px, 5vw, 76px)/1 var(--display);
+  letter-spacing: -.035em;
+}
+.atlas-stella__summary {
+  grid-area: 2 / 1;
+  max-width: 43ch;
+  margin: 0;
+  color: #c8c7d0;
+  font: 400 clamp(15px, 1.2vw, 18px)/1.5 var(--body);
+}
+.atlas-stella__open {
+  grid-area: 3 / 1;
+  place-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: #f2dec1;
+  font-size: 15px;
+  font-weight: 600;
+}
+.atlas-stella__open .atlas-icon { width: 18px; height: 18px; }
+.atlas-stella:hover .atlas-stella__open,
+.atlas-stella:focus-visible .atlas-stella__open { text-decoration: underline; }
+.atlas-stella:focus-visible { outline: 2px solid var(--studio-ink); outline-offset: 5px; }
+.atlas-stella__spark {
+  grid-area: 1 / 2 / 4;
+  place-self: center;
+  width: min(100%, 285px);
+  height: auto;
+}
+@media (max-width: 600px) {
+  .atlas-stella { grid-template-columns: minmax(0, 1fr) 32%; grid-template-rows: auto auto auto; gap: 8px 4%; }
+  .atlas-stella__title { align-self: center; }
+  .atlas-stella__spark { grid-row: 1; }
+  .atlas-stella__summary, .atlas-stella__open { grid-column: 1 / -1; }
+}
+
+@media (max-width: 700px) {
+  .atlas-editorial.atlas-living .atelier-work.atlas-catalog {
+    padding-top: 72px;
+  }
+  .atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__opening {
+    padding-bottom: 42px;
+  }
+  .atlas-editorial.atlas-living .atlas-catalog .atlas-directory-intro {
+    max-width: none;
+  }
+  .atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__toolbar { align-items: flex-start; flex-direction: column; gap: 18px; margin-top: 30px; }
+  .atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__views { align-self: stretch; }
+  .atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__views button { flex: 1; }
+}

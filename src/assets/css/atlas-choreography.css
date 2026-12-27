@@ -1,0 +1,54 @@
+.atlas-editorial.atlas-living .atlas-desk-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 35px;
+  min-height: 48px;
+  margin: 24px 0 0 8%;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid #77968a;
+  background: none;
+  color: #dce5d8;
+  font-size: 12px;
+  cursor: pointer;
+}
+.atlas-editorial.atlas-living .atlas-desk-toggle:hover { color: #c3cf91; border-color: #c3cf91; }
+.atlas-editorial .atlas-desk-toggle .atlas-icon { width: 19px; height: 19px; }
+.atlas-editorial.atlas-living .atelier-about__aside.is-spread .atlas-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 22px;
+  padding: 0;
+  perspective: none;
+}
+.atlas-editorial.atlas-living .atelier-about__aside.is-spread .atlas-tab {
+  grid-area: auto;
+  margin: 0;
+  width: 100%;
+  left: auto;
+  top: auto;
+  transform: none;
+  box-shadow: 0 14px 28px rgb(0 0 0 / 18%);
+  transition: none;
+}
+.atlas-editorial.atlas-living .atelier-about__aside.is-spread .atlas-tab__bar { padding: 11px 12px; }
+.atlas-editorial.atlas-living .atelier-about__aside.is-spread .atlas-tab:hover,
+.atlas-editorial.atlas-living .atelier-about__aside.is-spread .atlas-tab:focus-visible { outline: 1px solid var(--world-accent); outline-offset: 5px; }
+@media (prefers-reduced-motion: no-preference) and (min-width: 1051px) {
+  .atlas-editorial.atlas-living:not(.worlds-motion-paused) .atelier-about__aside:not(.is-spread) .atlas-tab:not(:hover):not(:focus-visible) {
+    transform: rotate(calc((-3deg + var(--tab-order) * 2deg) + (-5deg + var(--tab-order) * 2deg) * var(--desk-spread, 1))) translateX(calc(var(--tab-order) * 5px));
+  }
+  .atlas-editorial.atlas-living.worlds-live:not(.worlds-motion-paused) .worlds__chapter h2 {
+    transform: translate3d(calc((1 - var(--chapter-focus, 1)) * -28px), 0, 0);
+  }
+  .atlas-editorial.atlas-living.worlds-live:not(.worlds-motion-paused) .worlds__chapter-symbol {
+    transform: rotate(calc((1 - var(--chapter-focus, 1)) * -18deg));
+    transform-origin: 20px 20px;
+  }
+}
+@media (max-width: 700px) {
+  .atlas-editorial.atlas-living .atlas-desk-toggle { margin-left: 5%; margin-top: 20px; }
+  .atlas-editorial.atlas-living .atelier-about__aside.is-spread .atlas-tabs { gap: 17px 13px; }
+  .atlas-editorial.atlas-living .atelier-about__aside.is-spread .atlas-tab__bar { gap: 7px; padding: 9px; font-size: 10px; }
+  .atlas-editorial.atlas-living .atelier-about__aside.is-spread .atlas-tab__bar .atlas-icon { width: 14px; height: 14px; }
+}

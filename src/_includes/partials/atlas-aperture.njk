@@ -1,0 +1,23 @@
+{% from "partials/atlas-icon.njk" import atlasIcon %}
+<figure class="atlas-aperture atlas-world--{{ projects[0].theme }}" data-aperture-figure>
+  <a class="atlas-aperture__window" href="{{ projects[0].href }}" aria-label="Open {{ projects[0].title }}" data-aperture-open data-project-open>
+    <span class="atlas-aperture__orbit" aria-hidden="true"><span></span><span></span></span>
+    <span class="atlas-aperture__mask">
+      {% for project in projects %}
+      <img src="{{ project.image }}" alt="{{ project.alt }}" width="1440" height="960" loading="lazy" decoding="async" data-aperture-image="{{ project.key }}"{% if loop.first %} class="is-current"{% else %} hidden{% endif %} />
+      {% endfor %}
+    </span>
+    <span class="atlas-aperture__arrow" aria-hidden="true">{{ atlasIcon("open") }}</span>
+  </a>
+  <figcaption>
+    <span data-aperture-caption>A window into {{ projects[0].title }}</span>
+    <span data-aperture-type>{{ projects[0].type }}</span>
+  </figcaption>
+</figure>
+<nav class="atlas-aperture__choices" aria-label="Open a project">
+  {% for project in projects %}
+  <a class="atlas-aperture__choice atlas-world--{{ project.theme }}{% if loop.first %} is-previewing{% endif %}" href="{{ project.href }}" data-aperture-choice="{{ project.key }}" data-aperture-title="{{ project.title }}" data-aperture-theme="{{ project.theme }}" data-aperture-type="{{ project.type }}" data-project-open>
+    {{ atlasIcon(project.theme) }}<span>{{ project.title }}</span><span class="atlas-aperture__choice-arrow" aria-hidden="true">{{ atlasIcon("open") }}</span>
+  </a>
+  {% endfor %}
+</nav>
