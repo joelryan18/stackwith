@@ -1,5 +1,6 @@
 import { OrthographicCamera, Scene, WebGLRenderer } from "three";
 import { makeInstrument } from "./stack-instrument.js";
+import { createTraveler } from "./atlas-traveler.js";
 import { makeHorizon } from "./atlas-horizon.js";
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
@@ -29,6 +30,15 @@ export function mountAtlasRelief(canvas, { onReady, onUnavailable, onAim, onActi
   const emphasis = [0, 0, 0, 0];
   let ready = false, width = 0, height = 0, pixelRatio = 1, redrawPending = false;
 
+  let route = 0, routeX = 0, routeY = 0;
+  const traveler = workshop ? null : createTraveler(renderer, lifetime.signal, () => {
+    if (paused && visible && !disposed && !lost && (route === 0 || route >= 4)) draw();
+  });
+  window.addEventListener("pointermove", event => {
+    if (route < 4 || event.pointerType !== "mouse" || paused) return;
+    routeX = (event.clientX / innerWidth - .5) * 2;
+    routeY = (event.clientY / innerHeight - .5) * 2;
+  }, events);
   const horizon = (workshop ? makeInstrument : makeHorizon)(scene, compact, () => {
     ready = true;
     draw();
@@ -41,12 +51,17 @@ export function mountAtlasRelief(canvas, { onReady, onUnavailable, onAim, onActi
   };
   function draw() {
     if (disposed || lost || !ready || !width || !height) return;
-    horizon.pose({ aspect: width / height, angle, tilt, pan, spread, travel, emphasis, clock: elapsed, pixelRatio, height: canvas.height, eclipse, kick, cameraMode });
+    const flight = route > 4 ? 0 : Math.max(spread, Math.min(1,travel*1.47));
+    horizon.pose({ route, aspect: width / height, angle, tilt, pan, spread: flight, travel: route > 4 ? 0 : travel, emphasis, clock: elapsed, pixelRatio, height: canvas.height, eclipse, kick, cameraMode });
     if (horizon.draw) triangles = horizon.draw(renderer, scene, camera);
     else {
       renderer.render(scene, camera);
       triangles = renderer.info.render.triangles;
     }
+    if (traveler && !cameraMode) traveler.draw({
+      aspect: width/height, time: elapsed, drag: pan, pitch: tilt*16, focus: Math.max(...emphasis),
+      night: eclipse, phase: route, journey: flight, paused
+    });
     redrawPending = false;
     if (shaderFailed) { onUnavailable?.(new Error("Horizon shader failed")); return; }
     if (cursor && !press && !paused && (workshop ? expanded : aiming >= 0)) aimAt(pick(cursor));
@@ -81,16 +96,16 @@ export function mountAtlasRelief(canvas, { onReady, onUnavailable, onAim, onActi
       lastDraw = now;
       elapsed += dt;
       const response = 1 - Math.exp(-dt * 6.5);
-      pan += (hoverX - pan) * response;
+      pan += ((route > 4 ? routeX : hoverX) - pan) * response;
       const delta = turnTarget + pan * .10 - angle;
       angle += delta * response;
       const drive = Math.min(1, Math.max(0, Math.abs(delta) - .031) * 2.8);
       kick += (drive - kick) * (1 - Math.exp(-dt * (drive > kick ? 14 : 3.2)));
       eclipse += clamp(eclipsed - eclipse, -dt / 2.3, dt / 2.3);
-      tilt += (hoverY * (workshop ? .097 : .059) - tilt) * response;
+      tilt += ((route > 4 ? routeY : hoverY) * (workshop ? .097 : .059) - tilt) * response;
       const remaining = Number(expanded) - spread;
       spread += workshop ? remaining * (1 - Math.exp(-dt * 4.6)) : clamp(remaining, -dt / 3.1, dt / 3.8);
-      travel += (targetTravel - travel) * response;
+      travel += (targetTravel - travel) * (1-Math.exp(-dt*18));
       emphasis.forEach((value, i) => { emphasis[i] += ((i === selectedPart ? 1 : 0) - value) * response; });
       draw();
     }
@@ -256,8 +271,13 @@ export function mountAtlasRelief(canvas, { onReady, onUnavailable, onAim, onActi
       expanded = Boolean(value);
       staticInput();
     },
-    setTravel(value) {
-      if (Number.isFinite(value)) targetTravel = clamp(value, 0, 1);
+    setTravel(value, destination = 0) {
+      if (!Number.isFinite(value)) return;
+      if (Math.abs(destination-route) > .7 || paused) travel = value;
+      targetTravel = clamp(value, 0, 1);
+      route = destination;
+      if (route > .33) aimAt(null);
+      if (paused && visible) draw();
     },
     setPreview(index) {
       aimAt(null);
@@ -285,7 +305,7 @@ export function mountAtlasRelief(canvas, { onReady, onUnavailable, onAim, onActi
       return canvas;
     },
     stats: () => ({
-      frames, angle, spread, travel, eclipse, kick, meteor: elapsed - horizon.lastStar?.() < 1.18, fragments: horizon.fragments, iceCount: horizon.iceCount, selectedPart, expanded, paused, visible, width: canvas.width, height: canvas.height,
+      frames, angle, spread, travel, route, explorer:!!traveler?.ready, eclipse, kick, meteor: elapsed - horizon.lastStar?.() < 1.18, fragments: horizon.fragments, iceCount: horizon.iceCount, selectedPart, expanded, paused, visible, width: canvas.width, height: canvas.height,
       triangles, parts: workshop ? 4 : 0, moons: workshop ? 0 : 4,
       targets: horizon.targets?.(width, height) || [], focus: Math.max(...emphasis), center: [horizon.globe.x, 1 - horizon.globe.y]
     }),
@@ -301,6 +321,7 @@ export function mountAtlasRelief(canvas, { onReady, onUnavailable, onAim, onActi
         object.geometry?.dispose();
         object.material?.dispose();
       });
+      traveler?.dispose();
       horizon.dispose();
       renderer.dispose();
       if (!lost) renderer.forceContextLoss();

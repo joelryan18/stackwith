@@ -7,8 +7,8 @@ export default [
   },
   {
     key: "lab", title: "The Lab", href: "/lab.html", category: "For the explorers",
-    description: "Descend through five chapters of Deep Signal. Strike a crystal and listen as its neighbours answer.",
-    image: "/assets/images/project-lab.webp", alt: "The crystal shaft in Deep Signal",
+    description: "Cross a frozen landscape, explore a frost chamber, and descend into its crystal gallery. An interactive browser experiment with a readable still edition.",
+    image: "/assets/images/lab-frozen-poster.webp", alt: "The Lab's frozen landscape and frost chamber in its still edition",
     type: "Interactive 3D experience", status: "Live project", theme: "lab", index: "02",
   },
   {

@@ -69,7 +69,7 @@ export function createOpeningRelief(canvas, links, onChange, onActivate) {
   let visible = false;
   let paused = true;
   let expanded = false;
-  let travel = 0;
+  let travel = 0, route = 0;
   let hovered = null;
   let focused = null;
   let selectedPart = -1;
@@ -157,7 +157,7 @@ export function createOpeningRelief(canvas, links, onChange, onActivate) {
       renderer = next;
       if (sky && eclipse.getAttribute("aria-pressed") === "true") renderer.setEclipse(1, true);
       if (selectedPart >= 0) renderer.setPreview(selectedPart);
-      if (travel) renderer.setTravel(travel);
+      renderer.setTravel(travel, route);
       renderer.setPaused(paused);
     } catch {
       unavailable();
@@ -166,9 +166,9 @@ export function createOpeningRelief(canvas, links, onChange, onActivate) {
     }
   }
 
-  function update(eligible, inOpening, suspended, position = 0) {
+  function update(eligible, inOpening, suspended, position = 0, distance = 0) {
     if (!canvas) return;
-    if (!inOpening) mute?.();
+    if (!inOpening || distance > 1) mute?.();
     visible = inOpening;
     if (eligible !== allowed) {
       allowed = eligible;
@@ -180,9 +180,10 @@ export function createOpeningRelief(canvas, links, onChange, onActivate) {
       paused = nextPaused;
       renderer?.setPaused(paused);
     }
-    if (allowed && visible && !paused && position !== travel) {
+    if (allowed && visible && (position !== travel || route !== distance)) {
       travel = position;
-      renderer?.setTravel(travel);
+      route = distance;
+      renderer?.setTravel(travel, route);
     }
     if (allowed && visible && !renderer && !loading && !failed) load();
   }

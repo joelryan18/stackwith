@@ -1,0 +1,11 @@
+<canvas class="sky-canvas" data-sky="{{ skyBanner }}" aria-hidden="true"></canvas>
+<button class="sky-motion" type="button" hidden aria-label="Pause motion" aria-pressed="false">
+  <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M9 5v14m6-14v14"/><path d="m8 5 10 7-10 7z"/>
+  </svg>
+</button>
+<script type="module">
+  if (!navigator.connection?.saveData && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    import("{{ assets.atlasbanner }}").catch(() => {});
+  }
+</script>

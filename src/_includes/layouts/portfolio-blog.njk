@@ -1,0 +1,19 @@
+---
+layout: layouts/base.njk
+bodyClass: no3d page ed notes
+notesStyles: true
+---
+<a class="skip-link" href="#main">Skip to content</a>
+
+{% include "partials/nav.njk" %}
+
+<main id="main" class="doc notes-main" tabindex="-1">
+{{ content | safe }}
+</main>
+
+{% include "partials/footer.njk" %}
+
+<script src="{{ assets.consent }}" defer></script>
+<script src="{{ assets.blog }}" defer></script>
+{% if interactive %}<script type="module" src="/assets/notes/examples-ui.js"></script>{% endif %}
+<script>document.getElementById("year").textContent = new Date().getFullYear();</script>

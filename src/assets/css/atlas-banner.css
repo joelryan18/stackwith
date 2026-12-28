@@ -1,0 +1,88 @@
+@font-face {
+  font-family: "Sky serif";
+  src:url("/assets/fonts/InstrumentSerif-Latin.woff2") format("woff2");
+  font-display:swap;
+}
+body.ed.page:has(.sky-intro) {--sky:#060d1b;--pd-dark:var(--sky);--pd-paper:#e6edf3;--pd-copper:#ffce9e}
+body.ed.page .doc header.sky-intro {
+  position:relative;isolation:isolate;
+  color:#f6f5f2;
+  background:radial-gradient(ellipse at 75% 65%,#384362,#0a1424 52%,#040814);
+  min-height:clamp(445px, 40vw, 680px);
+  padding-block:clamp(60px,6vw,118px);
+  margin-bottom:0;
+  overflow:hidden;
+}
+body.ed .doc header.sky-intro::after,
+.sky-canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2}
+.sky-canvas {opacity:0;transition:opacity .7s}
+.sky-canvas.is-painted {opacity:1}
+body.ed .doc header.sky-intro::after {
+  content:"";z-index:-1;
+  background:linear-gradient(90deg,#050b19e6,#040c1aa6 37%,transparent 66%),linear-gradient(transparent 82%,#050a135e);
+}
+body.ed.page .doc .sky-intro .sky-motion {
+  position:absolute;right:clamp(16px,3vw,56px);bottom:24px;z-index:1;
+  display:grid;place-items:center;width:46px;height:46px;background:#040b185c;
+  border:1px solid #e7e7ed8c;border-radius:50%;padding:0;color:white;cursor:pointer;
+}
+body.ed.page .doc .sky-intro .sky-motion:is(:hover,:focus-visible) {background:#f7d2a8;color:#090f19}
+body.ed.page .doc .sky-intro .sky-motion[hidden],
+.sky-motion[aria-pressed=true] path:first-child,.sky-motion[aria-pressed=false] path:last-child {display:none}
+body.ed.page .doc header.sky-intro h1 {
+  font:500 clamp(54px,6.25vw,114px)/1.02 var(--body);
+  letter-spacing:-.062em;color:#fffdf8;margin:0 0 32px;
+}
+body.ed.page .doc header.sky-intro h1 span {
+  color:#ffd29e;font:400 1.1em/.97 "Sky serif",serif;letter-spacing:-.024em;
+}
+body.ed.page .doc header.sky-intro p {color:#dbe1ea;line-height:1.56;font-size:clamp(16px,1.25vw,21px);max-width:min(43ch,45vw)}
+body.ed.page .doc header.sky-intro p a {color:#ffe3bf;border-color:#ffe3bfaa}
+body.ed.page .doc header.sky-intro p a:hover {color:white}
+body.ed.page .doc header.sky-intro :is(.notes-editorial,.ed-kicker,.note-breadcrumb) {color:#d6dce4;font-size:14px;margin:0 0 21px}
+body.ed.page .doc header.sky-intro .notes-editorial {margin:24px 0 0;max-width:min(52ch,43vw)}
+body.ed.project-discovery .pd-intro.sky-intro .pd-intro__grid {display:block}
+body.ed.project-discovery .pd-intro.sky-intro .pd-intro__copy {padding:0}
+body.ed.project-discovery .pd-intro.sky-intro .pd-text-link {margin-top:18px}
+body.ed.page.notes main.doc:has(.sky-intro) {padding-top:70px}
+body.ed.page.notes .doc header.sky-intro {
+  margin:0 calc(50% - 50vw) 52px;
+  max-width:none;
+  padding-inline:max(5vw,calc(50vw - 550px));
+}
+body.ed.page.notes:has(.sky-intro) {overflow-x:clip}
+body.ed.page.notes:has(.sky-intro) .nav {min-height:70px}
+body.ed.page.notes .doc header.contact-intro.sky-intro {min-height:clamp(402px,36vw,620px)}
+body.ed.page.notes .doc header.contact-intro.sky-intro h1 {max-width:49vw}
+@media(max-width:800px) {
+  body.ed.page .doc header.sky-intro {padding-top:48px;padding-bottom:clamp(276px,53vw,350px);min-height:0}
+  body.ed.page .doc header.sky-intro p,body.ed.page .doc header.sky-intro .notes-editorial {max-width:43ch}
+  body.ed.page .doc header.sky-intro h1 {margin-bottom:18px;font-size:clamp(46px,11vw,72px)}
+  body.ed.page.notes .doc header.contact-intro.sky-intro h1 {max-width:none}
+  body.ed .doc header.sky-intro::after {background:linear-gradient(#040915d9, #0409159c 42%,transparent 69%)}
+  body.ed.page .doc header.sky-intro .sky-motion {bottom:16px}
+  body.ed.page .doc header.sky-intro :is(.ed-kicker,.note-breadcrumb) {margin-bottom:16px}
+}
+@media(prefers-reduced-motion:reduce){.sky-canvas{transition:none}}
+body.ed.page:has(.sky-intro) .nav {
+  background:#060d1b;color:#f9f5ee;border-color:#f7f1e12e;min-height:70px;backdrop-filter:none;
+}
+body.ed.page:has(.sky-intro) .nav :is(.nav__mark,.nav__word,.nav__links a,.btn) {color:#e4e7ed}
+body.ed.page:has(.sky-intro) .nav .nav__links a:is([aria-current],:hover) {color:#ffd29e}
+body.ed.page:has(.sky-intro) .nav .btn {border-color:#afc0ce;background:transparent}
+body.ed.page:has(.sky-intro) .nav .btn:hover {background:#e4e7ed;color:#060d1b}
+body.ed.page:has(.sky-intro) .nav .site-menu {--menu-surface:#060d1b;--menu-ink:#f9f5ee;--menu-rule:#afc0ce}
+@media(max-width:900px) {
+  body.ed.page:has(.sky-intro) .nav:has(.site-menu) {display:flex;min-height:66px;gap:16px}
+  body.ed.page:has(.sky-intro) .nav:has(.site-menu) :is(.nav__links,.nav__right) {display:none}
+  body.ed.page:has(.sky-intro) .nav .site-menu {display:block;margin-left:auto}
+  body.ed.page:has(.sky-intro) main.doc, body.ed.page.notes main.doc:has(.sky-intro) {padding-top:66px}
+}
+@media(prefers-reduced-motion:reduce) {
+  body.ed.page .doc header.sky-intro {padding-block:58px;min-height:auto}
+}
+@media print {
+  body.ed.page .doc header.sky-intro {background:white;min-height:0;margin:0;padding:0}
+  body.ed.page .doc header.sky-intro * {color:black!important}
+  body.ed.page .doc .sky-intro :is(.sky-canvas,.sky-motion),body.ed .doc header.sky-intro::after {display:none}
+}

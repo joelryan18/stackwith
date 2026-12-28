@@ -10,6 +10,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/assets/audio": "assets/audio" });
   eleventyConfig.addPassthroughCopy({ "src/assets/images": "assets/images" });
 
+  eleventyConfig.addPassthroughCopy({ "src/assets/notes/notes.css": "assets/notes/notes.css" });
+
   // static files
   for (const f of [
     "src/og.png", "src/robots.txt", "src/ads.txt", "src/CNAME", "src/404.html",

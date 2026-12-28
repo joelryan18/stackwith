@@ -1,0 +1,133 @@
+---
+layout: layouts/portfolio-page.njk
+title: "Projects — browser software built in public | stackwith.me"
+description: "Browser projects by Joel Ryan: AXON, Stackime, the Lab, Signal Strike, the Orbit astronaut journey, and Idea to Reality's local MVP planner. Explore the projects and their build stories."
+ogTitle: "Projects — stackwith.me"
+permalink: "projects.html"
+navCurrent: projects
+ads: false
+skyBanner: projects
+bodyClass: no3d page ed project-discovery
+extraStylesheet: projectDiscovery
+themeColor: "#0b211e"
+---
+<div class="pd-page">
+  <header class="pd-intro sky-intro">
+    {% include "partials/sky-banner.njk" %}
+    <div class="pd-wrap pd-intro__grid">
+      <h1>Projects for<br><span>the browser.</span></h1>
+      <div class="pd-intro__copy">
+        <p>Play a snowflake, follow an astronaut or see what other people are watching. Open a project to try it, or read how I built it.</p>
+        <a class="pd-text-link" href="/">Back to home <svg class="pd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="pd-jump pd-wrap" aria-label="Jump to a project">
+    {% for project in projects %}
+    <a class="pd-jump__link" href="#project-{{ project.key }}">
+      <img src="{{ project.image }}" alt="" width="96" height="64" decoding="async" />
+      <span><strong>{{ project.title }}</strong><small>{{ project.type }}</small></span>
+      <svg class="pd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+    </a>
+    {% endfor %}
+  </nav>
+
+  <div class="pd-collection">
+    <div class="pd-wrap pd-gallery">
+      {% for project in projects %}
+      <article class="pd-project pd-project--{{ project.key }}" id="project-{{ project.key }}" aria-labelledby="project-title-{{ project.key }}" tabindex="-1">
+        <div class="pd-project__intro">
+          <h2 id="project-title-{{ project.key }}"><a href="{{ project.href }}">{{ project.title }}</a></h2>
+          <p class="pd-project__type">{{ project.type }}</p>
+          <p class="pd-project__description">{{ project.description }}</p>
+          <a class="pd-project__open" href="{{ project.href }}">{% if project.key == "lab" %}Enter the Lab{% elif project.key == "arena" %}Enter the Arena{% elif project.key == "axon" %}Open the study{% else %}Open Stackime{% endif %} <svg class="pd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+        </div>
+        <figure class="pd-project__figure">
+          <a class="pd-project__screen" href="{{ project.href }}" aria-label="Open {{ project.title }}">
+            <img src="{{ project.image }}" alt="{{ project.alt }}" width="1440" height="960" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async" />
+            <span class="pd-project__screen-action" aria-hidden="true">Explore <svg class="pd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
+          </a>
+          <figcaption><span>stackwith.me{{ project.href }}</span><span>{{ project.status }}</span></figcaption>
+        </figure>
+        <div class="pd-project__reading">
+          {% if project.key == "stackime" %}
+          <p class="pd-project__status"><strong>Status: working software. Browse without an account; sign in with Google to keep a list.</strong></p>
+          <details class="pd-story">
+            <summary><span>Read the build story</span><svg class="pd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path class="pd-story__plus" d="M12 5v14"/></svg></summary>
+            <div class="pd-story__body">
+              <h3>Stackime — an anime tracker with a shared shelf</h3>
+              <p>Stackime combines an anime catalog with a shared watchlist. Save a title, record episodes seen, choose a viewing status and add your own score. The community catalog links to public watcher lists, so you can explore how another viewer is working through a series.</p>
+              <p>Search, discovery, artwork and title descriptions come from the <a href="https://anilist.co/" rel="noopener">AniList</a> GraphQL API. Stackime supplies the list workflow, progress controls, community views and interface. Those are separate sources: an AniList score is not a Stackime community rating.</p>
+              <p>Supabase provides authentication and storage. Saving requires Google or email sign-in, while browsing and public lists remain available to visitors. List entries are shared through community views; signing in controls who may edit an entry, not a promise that its contents are private. Read the <a href="/anime.html#how-to-use">short walkthrough</a> before saving your first title.</p>
+            </div>
+          </details>
+          {% elif project.key == "lab" %}
+          <p class="pd-project__status"><strong>Status: working software. Scroll-driven; falls back to readable text without JavaScript or WebGL.</strong></p>
+          <details class="pd-story">
+            <summary><span>Read the build story</span><svg class="pd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path class="pd-story__plus" d="M12 5v14"/></svg></summary>
+            <div class="pd-story__body">
+              <h3>Deep Signal — the WebGL lab</h3>
+              <p>Deep Signal begins in a frozen landscape with a constructed frost chamber, then leads into a crystal gallery before returning to the surface. Its five chapters use native scrolling, optional resonance and sound, and a small local record of the visit. A still edition preserves the narrative when the scene cannot run.</p>
+              <p>The rendering code uses instanced geometry for repeated crystals and exponential damping for camera follow. Its quality controls can reduce rendering work as frame times rise; that mechanism is not a guarantee of performance on a particular device. The linked notes separate the current code from proposed improvements and explain how to check the trade-offs.</p>
+              <p>Related notes cover <a href="/blog/instanced-mesh-threejs-crystals.html">instanced crystal geometry</a>, <a href="/blog/draco-ktx2-compressed-3d-assets-webgl.html">geometry and texture compression</a>, <a href="/blog/webgl-adaptive-quality-governor.html">adaptive rendering quality</a>, and <a href="/blog/spring-camera-threejs.html">exponential damping versus a spring camera</a>.</p>
+            </div>
+          </details>
+          {% elif project.key == "arena" %}
+          <p class="pd-project__status"><strong>Status: working software. Playable solo against bots; online squads over Supabase Realtime.</strong></p>
+          <details class="pd-story">
+            <summary><span>Read the build story</span><svg class="pd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path class="pd-story__plus" d="M12 5v14"/></svg></summary>
+            <div class="pd-story__body">
+              <h3>Signal Strike — a first-person arena in a tab</h3>
+              <p>Signal Strike is a first-person shooter that loads in a browser tab: battle royale with a closing ring, team deathmatch, five weapons, a sniper scope, articulated character rigs, and ambient occlusion. You can play it alone against bots, or link up with a squad online.</p>
+              <p>The multiplayer is deliberately minimal in an unusual way — it runs entirely on Supabase Realtime's broadcast and presence primitives, with no game tables and no server-side schema at all. Peers exchange state directly over a channel. That is not how you would build a competitive shooter with anti-cheat requirements, and I say so on the page; it is how you build a working squad link for a side project without standing up authoritative servers.</p>
+              <p>All the audio is synthesised at runtime with the Web Audio API rather than shipped as files, which keeps the payload small and means the weapons can be tuned by changing numbers instead of re-rendering samples.</p>
+              <p>Written up in <a href="/blog/browser-multiplayer-supabase-realtime.html">browser multiplayer over Supabase Realtime</a> and <a href="/blog/synthesizing-game-audio-web-audio-api.html">synthesising game audio</a>.</p>
+            </div>
+          </details>
+          {% elif project.key == "axon" %}
+          <p class="pd-project__status"><strong>Status: design showcase. The interface is real and interactive; the autonomous-agent service it depicts is not offered as working software.</strong></p>
+          <details class="pd-story">
+            <summary><span>Read the build story</span><svg class="pd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path class="pd-story__plus" d="M12 5v14"/></svg></summary>
+            <div class="pd-story__body">
+              <h3>AXON — an agent interface, studied</h3>
+              <p>AXON started as a question I could not answer by reading product pages: if you gave an autonomous agent real authority over real systems, what would the interface have to show you before you trusted it? Most agent products answer with a chat box and a spinner. That felt like the wrong shape. An operator does not need conversation — they need to see sensing, planning, the guardrail that fired, and an audit trail they can hand to somebody else.</p>
+              <p>The interface explores four stages: input, proposal, authority check and observation. Its scripted example stops a fictional payment retry at an approval gate. Read the complete sample or play its text animation; no external tools or agent services execute.</p>
+              <p>What I learned from it is mostly about honesty as a design constraint. Once you commit to labelling every illustrative element, the interface gets harder to draw and better to read. Guardrails stop being a compliance afterthought and become the most interesting thing on screen — the moment an agent <em>declines</em> is more informative than the moment it succeeds.</p>
+              <p>Built with Eleventy, GSAP for the trace choreography, and Three.js for the hero. Written up in depth in <a href="/blog/building-honest-product-interface-study.html">building an honest product interface</a>, <a href="/blog/guardrails-are-a-feature.html">guardrails are a feature</a>, <a href="/blog/why-automation-needs-an-audit-trail.html">why automation needs an audit trail</a>, and <a href="/blog/engineering-sub-40ms-orchestration.html">engineering sub-40ms orchestration</a>.</p>
+            </div>
+          </details>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  <section class="pd-foundation">
+    <div class="pd-wrap pd-foundation__grid">
+      <div class="pd-foundation__heading">
+        <h2>What runs<br>underneath<br><span>all four.</span></h2>
+        <p>Two implementation principles connect these projects to the engineering notes.</p>
+        <a class="pd-text-link" href="/blog/">Explore the field notes <svg class="pd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      </div>
+      <div class="pd-foundation__copy">
+        <p>The first is that every 3D surface has a real fallback, and the fallback is the same text a search engine reads. If JavaScript fails, or WebGL is unavailable, or you have reduced-motion turned on, you get a readable page rather than a blank canvas — not a courtesy message, the actual content. That is covered in <a href="/blog/webgl-no-js-fallback.html">the no-JS WebGL fallback</a>.</p>
+        <p>The second is that the honesty markers on this site are load-bearing. Body classes like <code>wf-on</code>, <code>lab-crystalline</code>, and <code>game-live</code> are set inside a successful render path and nowhere else — never on page parse. That means the test suite can distinguish "the page rendered" from "the page shipped the markup that claims it rendered," which is a distinction I got wrong once and would rather not repeat. The suite itself drives a real Chrome over the DevTools Protocol; see <a href="/blog/smoke-testing-with-cdp.html">smoke testing with CDP</a>.</p>
+        <p>If you want the full set of notes rather than the project-by-project view, they are all in <a href="/blog/">field notes</a>.</p>
+        <div class="pd-foundation__note">
+          <p><strong>A note on labelling.</strong> One of these four is a design showcase rather than a working service, and it says so on its own page and here. I would rather lose your interest than misrepresent what runs. Each project carries a visible status line.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="pd-return">
+    <div class="pd-wrap">
+      <p>More worlds, one tab away.</p>
+      <p><a href="https://stackwith.me/orbit.html">Explore Orbit</a> — a five-chapter astronaut journey with optional sound and a still edition.</p>
+      <p><a href="https://stackwith.me/idea-to-reality/">Open Idea to Reality</a> — turn a brief into an editable MVP plan, compare scope and save your work on this device.</p>
+      <a href="/">Back to home <svg class="pd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </div>
+  </aside>
+</div>

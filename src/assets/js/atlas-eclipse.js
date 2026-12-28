@@ -27,7 +27,7 @@ export function skyNoise() {
 export const skyShader = `
 varying vec2 coord;
 uniform sampler2D field, mountains;
-uniform float clock, eclipse, aspect, px, shore, rotation, incline, opening, approach;
+uniform float clock, eclipse, aspect, px, shore, rotation, incline, opening, approach, voyage;
 uniform vec2 look;
 uniform vec3 globe;
 float n(vec2 v){return texture2D(field,v*.00390625).r;}
@@ -126,7 +126,7 @@ void main(){
   float ar=min(1.,aspect*.99);
   vec2 uv=coord;
   vec2 p=(uv-.5)*vec2(aspect,1.);
-  vec2 k=p+look*.009;
+  vec2 k=p+look*.018+vec2(.034,.11)*voyage;
   // Sun, ridges and their reflected image share one moving shoreline.
   float h=uv.y-shore;
   vec2 sunpos=vec2(-.087*ar,shore-.452);
@@ -146,6 +146,13 @@ void main(){
   float aurora=fb(vec2(k.x*3.+.048*clock,k.y*1.8));
   float auroraY=k.y-.021-.38*aurora;
   sky+=e*vec3(.034,.68,.515)*(.28+.76*n(vec2(k.x*198.+sin(clock*.23),81.)))*exp(-abs(auroraY)*10.)*smoothstep(-.05,.04,auroraY);
+  // Silicate dust in the upper atmosphere, with a cooler emission band.
+  vec2 path=k*mat2(.91,.415,-.415,.91);
+  float milky=fb(path*vec2(5.,16.)+ns*2.5+vec2(.003*clock,0.));
+  float cloud=exp(-abs(path.y-.20-.077*ns-.108*voyage)*6.);
+  float dust=smoothstep(.21,.74,milky)*cloud;
+  sky+=mix(vec3(.37,.205,.136),vec3(.052,.322,.436),e)*dust*(.63+neb);
+  sky+=spark*dust*vec3(.9,.88,.9);
   float rad=globe.z;
   vec2 pos=(coord-globe.xy)*vec2(aspect,1.);
   vec3 scene=disk(sky,pos,rad,rotation);

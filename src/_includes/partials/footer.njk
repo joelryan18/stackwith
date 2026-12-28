@@ -1,0 +1,20 @@
+{#  Site footer — editorial/standard treatment (.footer).
+    Columns come from src/_data/nav.js. This is the full site index: the primary
+    nav stays short, so the footer is what keeps every project one click away. #}
+<footer class="footer">
+  <div class="footer__cols">
+    {%- for col in nav.footer %}
+    <div>
+      <h4>{{ col.heading | upper }}</h4>
+      {%- for link in col.links %}
+      <a href="{{ link.href }}">{{ link.label }}</a>
+      {%- endfor %}
+    </div>
+    {%- endfor %}
+  </div>
+  <div class="footer__base">
+    <span>© <span id="year">2026</span> Joel Ryan</span>
+    <span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/about.html">About</a> · <a href="/contact.html">Contact</a></span>
+    <span>Browser experiments &amp; engineering notes</span>
+  </div>
+</footer>

@@ -1,52 +1,57 @@
 ---
-layout: layouts/blog.njk
-title: "Field Notes — stackwith.me"
-description: "First-hand engineering notes from Joel Ryan on building browser software: WebGL performance, asset pipelines, security boundaries, fallbacks, and testing."
+layout: layouts/portfolio-blog.njk
+title: "Field notes on browser engineering — stackwith.me"
+description: "Practical guides to WebGL rendering, browser reliability, and interface design, with source excerpts, worked examples, and clear limitations."
 permalink: "blog/index.html"
 navCurrent: blog
+bodyClass: no3d page ed notes notes-index
+ads: false
+skyBanner: notes
+modified: "2026-10-28"
 ---
-<p class="updated">[ FIELD NOTES · FROM THE WORKBENCH ]</p>
-<h1>Field Notes</h1>
-<p>First-hand notes from building the projects on this domain. Each article points back to real implementation decisions, names its limitations, and separates working code from design targets.</p>
+<header class="notes-intro sky-intro">
+  {% include "partials/sky-banner.njk" %}
+  <p class="note-breadcrumb"><a href="/">stackwith.me</a><span aria-hidden="true">/</span>Field notes</p>
+  <h1>Field <span>notes.</span></h1>
+  <p class="ed-lede">What makes a camera feel heavy? When should a scene drop a frame? These are the questions I run into while building for the browser.</p>
+  <p class="notes-editorial">Published by <a href="/about.html#author">Joel Ryan</a>, with AI assistance. <a href="https://stackwith.me/editorial.html">Sources, methods &amp; corrections</a></p>
+</header>
 
-<div class="blog-search" role="search" aria-label="Filter field notes">
-  <span class="blog-search__icon" aria-hidden="true">⌕</span>
-  <input class="blog-search__input" type="search" id="blogSearch" placeholder="Filter by title, topic, or keyword…" autocomplete="off" />
-</div>
+<section class="reading-paths" aria-labelledby="paths-title">
+  <h2 id="paths-title">Start with the problem you are solving</h2>
+  <div class="reading-path-grid">
+    <section><h3>Render a scene</h3><p>Understand camera motion, draw calls, and the cost of every pixel.</p><a href="/blog/spring-camera-threejs.html">Compare camera responses</a><a href="/blog/webgl-adaptive-quality-governor.html">Calculate a pixel budget</a></section>
+    <section><h3>Keep the browser usable</h3><p>Plan for failed loading, sound permissions, and unreliable connections.</p><a href="/blog/webgl-no-js-fallback.html">Build a reading fallback</a><a href="/blog/browser-multiplayer-supabase-realtime.html">Follow a multiplayer update</a></section>
+    <section><h3>Explain an interface</h3><p>Make actions, evidence, and prototype limits clear to the reader.</p><a href="/blog/building-honest-product-interface-study.html">Review a prototype’s claims</a><a href="/blog/why-automation-needs-an-audit-trail.html">Design an action record</a></section>
+  </div>
+</section>
 
-<div class="blog-ctrls">
-  <span class="blog-count" id="blogCount">{{ collections.posts | length }} field notes</span>
-  <a class="blog-rss" href="/blog/feed.xml" title="RSS feed">RSS ↗</a>
-</div>
-
+<section class="notes-library" aria-labelledby="library-title">
+<h2 id="library-title">All field notes</h2>
+<form class="notes-tools" id="blogTools" role="search" aria-label="Find field notes" hidden>
+  <div class="blog-search"><label for="blogSearch">Search the notes</label><input class="blog-search__input" type="search" id="blogSearch" name="q" placeholder="Try camera, audio, or approval" autocomplete="off"></div>
+  <div class="blog-topic"><label for="blogTopic">Topic</label><select id="blogTopic" name="topic"><option value="all">All topics</option><option value="rendering">Rendering</option><option value="browser">Browser engineering</option><option value="design">Interface design</option></select></div>
+  <button class="notes-reset" id="blogReset" type="button" hidden>Clear filters</button>
+</form>
+<noscript><p>All notes are listed below. Search and topic filters are available with JavaScript.</p></noscript>
+<div class="blog-ctrls"><p class="blog-count" id="blogCount" role="status">{{ collections.posts | length }} field notes</p><a class="blog-rss" href="/blog/feed.xml">Subscribe by RSS / Atom</a></div>
+<div class="notes-empty" id="blogEmpty" hidden><p>No notes match these filters. Try a shorter phrase or choose another topic.</p><button id="blogEmptyReset" type="button">Show all notes</button></div>
 <div class="bloglist" id="bloglist">
 {% for post in collections.posts | reverse %}
-  <a class="post-card" href="{{ post.url }}" data-search="{{ post.data.searchTerms }} {{ post.data.category }}">
-    <span class="post-card__meta">{{ post.data.published }} · {{ post.data.category }} · {{ post.data.readingTime }} min</span>
-    <h2>{{ post.data.headline or post.data.title }}</h2>
+  <article class="post-card" data-topic="{{ post.data.topic }}" data-search="{{ post.data.searchTerms | escape }}">
+    <p class="post-card__meta">{{ post.data.category }}<span aria-hidden="true"> / </span>{{ post.data.guideType }}</p>
+    <h3><a href="{{ post.url }}">{{ post.data.headline or post.data.title }}</a></h3>
     <p>{{ post.data.excerpt }}</p>
-    <span class="post-card__more">READ THE NOTE →</span>
-  </a>
+  </article>
 {% endfor %}
 </div>
-
+</section>
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "Blog",
-  "name": "Field Notes — stackwith.me",
-  "description": "First-hand engineering notes from Joel Ryan on building browser software: WebGL performance, asset pipelines, security boundaries, fallbacks, and testing.",
-  "url": "https://stackwith.me/blog/",
-  "inLanguage": "en",
-  "author": {
-    "@type": "Person",
-    "name": "Joel Ryan",
-    "url": "https://stackwith.me/about.html#author"
-  },
-  "publisher": {
-    "@type": "Person",
-    "name": "Joel Ryan",
-    "url": "https://stackwith.me/about.html#author"
-  }
+  "@context": "https://schema.org", "@type": "Blog",
+  "name": "Field notes — stackwith.me", "description": {{ description | json | safe }},
+  "url": "{{ site.url }}/blog/", "inLanguage": "en",
+  "author": { "@type": "Person", "name": "{{ site.author.name }}", "url": "{{ site.url }}/about.html#author" },
+  "publisher": { "@type": "Person", "name": "{{ site.author.name }}", "url": "{{ site.url }}/about.html#author" }
 }
 </script>

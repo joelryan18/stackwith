@@ -493,7 +493,7 @@ export async function createWorlds(canvas, { signal } = {}) {
         const distance = (mix(distances[from], distances[to], t) + travel + (1 - arrival) * 2.4 * (1 - unfold)) * aspectFit
           * mix(1, mobile ? .97 : 1.06, inspection)
           * (1 - detailAmount * (mobile ? .14 : .23))
-          * (1 + shortPhone * .12 * unfold + compactPhone * mix(.18, .1, unfold))
+          * (1 + shortPhone * .12 * unfold + compactPhone * mix(.18, .1, unfold) + (1-inspection) * unfold * (shortPhone * .18 + compactPhone * .17))
           * mix(1, .89, opening) + Math.exp(-time * 1.6) * 3 * opening;
         camera.position.set(
           target.x + Math.sin(azimuth) * Math.cos(elevation) * distance,
@@ -503,9 +503,9 @@ export async function createWorlds(canvas, { signal } = {}) {
         look.copy(target);
         look.x += pointer[0] * .025;
         camera.lookAt(look);
-        const nextX = poster || mobile ? 0 : -viewportWidth * (mix(mix(.055, .18, unfold), .19, inspection) + .145 * opening);
+        const nextX = poster || mobile ? 0 : -viewportWidth * (mix(mix(.055, .151, unfold), .171, inspection) + .145 * opening);
         const nextY = poster ? 0 : mobile
-          ? viewportHeight * mix(.185 + shortPhone * .018 + compactPhone * mix(.035, .018, unfold), .225, inspection)
+          ? viewportHeight * mix(.185 + shortPhone * .018 + compactPhone * mix(.035, .028, unfold), .225, inspection)
           : viewportHeight * (.07 * (1 - unfold) + .02 * opening);
         if (nextX !== offsetX || nextY !== offsetY) {
           camera.setViewOffset(viewportWidth, viewportHeight, nextX, nextY, viewportWidth, viewportHeight);

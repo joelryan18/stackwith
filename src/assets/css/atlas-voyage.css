@@ -1,0 +1,192 @@
+/* A single fixed sky. The project renderer is behind it, and the HTML
+   navigation and chapters stay in normal document and keyboard order. */
+.voyage-live.show-eclipse .atlas-cover {background:transparent;overflow:visible}
+.voyage-live.show-eclipse .atlas-relief__print {
+  position:fixed;
+  inset:0;
+  height:100svh;
+  aspect-ratio:auto;
+  opacity:var(--pass-opacity,1);
+}
+.voyage-live.show-eclipse .atlas-relief__print::after {
+  background:linear-gradient(180deg,#04081385,transparent 19%,transparent 69%,#03060acc 98%),
+    linear-gradient(90deg,rgb(4 9 17 / var(--pass-dark,0)),transparent 75%),
+    rgb(3 8 17 / var(--pass-dark,0));
+}
+.voyage-live.show-eclipse .atlas-cover :is(.atlas-cover__spread,.atlas-cover__index,.atlas-relief__caption) {
+  opacity:var(--pass-copy,1);
+  transform:translateY(calc((1 - var(--pass-copy,1)) * min(82svh,82vh)));
+}
+.voyage-live.show-eclipse .atlas-cover:focus-within :is(.atlas-cover__spread,.atlas-cover__index,.atlas-relief__caption):focus-within {opacity:1;transform:none}
+.voyage-live.show-eclipse.voyage-away .atlas-cover :is(.atlas-cover__spread,.atlas-cover__index,.atlas-relief__caption) {visibility:hidden}
+.voyage-live.show-eclipse.voyage-away .atlas-cover {pointer-events:none}
+.voyage-live.show-eclipse.voyage-away .atlas-cover .atlas-relief__print {pointer-events:none}
+.voyage-live.show-eclipse .worlds__intro {pointer-events:none}
+.voyage-live.show-eclipse .worlds__intro .atlas-cover {isolation:isolate}
+.voyage-live.show-eclipse.atlas-inspecting .atlas-cover[data-cover-leaving] .atlas-relief__print {opacity:1}
+.voyage-live.show-eclipse.lake-shooting .atlas-cover .atlas-relief__caption {transform:none}
+.voyage-live.atlas-edition.atlas-editorial.atlas-scrolled .atelier-nav {
+  background:linear-gradient(#030711fa, #030711af 68%,transparent);
+  color:#fffaf4;
+  --nav-ink:#fffaf4;
+  --nav-rule:#ffffff47;
+}
+.voyage-live.atlas-edition.atlas-scrolled .atelier-nav::after {
+  content:"";position:absolute;bottom:0;left:0;width:var(--pass-position,0%);height:1px;
+  background:linear-gradient(90deg,transparent,#b3dce4 68%,#ffe2bc);
+  pointer-events:none;
+}
+.voyage-live.atlas-edition .atelier-nav .atelier-brand > :is(svg,b) {display:none}
+.voyage-live.atlas-edition .atelier-nav .lake-identity {
+  display:inline-flex;align-items:center;gap:12px;color:var(--cover-ink);
+  font:600 19px/1.14 var(--body);letter-spacing:-.045em;white-space:nowrap;
+}
+.voyage-live.atlas-edition .atelier-nav .lake-identity svg {color:var(--cover-ember)}
+.voyage-live.show-eclipse.atlas-editorial .atelier-nav .atelier-brand {text-shadow:0 1px 7px #0008}
+.voyage-live.atlas-edition .worlds__chapter .worlds__chapter-lead,
+.voyage-live.atlas-edition .atlas-lens__lead {font:400 clamp(29px,2.6vw,47px)/1.13 var(--lake-type);letter-spacing:-.01em}
+.voyage-live.atlas-edition.atlas-editorial .worlds__visual::after {
+  background:linear-gradient(90deg,#020711db, #030813a3 31%,transparent 65%),
+    linear-gradient(0deg,#030815a8,transparent 20%,transparent 80%,#03081547);
+}
+.voyage-live.atlas-edition.atlas-editorial .worlds__map a:is(:hover,[aria-current]) {text-shadow:0 1px 7px #000}
+.voyage-live.atlas-edition.atlas-editorial .worlds__map a {text-shadow:0 1px 7px #000b}
+.voyage-live.atlas-edition.voyage-reading .worlds__drag {pointer-events:none}
+.voyage-live.atlas-edition.atlas-studio.atlas-living {
+  --studio-ink:#f7f5ee;
+  --studio-paper:#080e18;
+  --studio-muted:#c4cdd9;
+  --studio-line:#e5ecff47;
+  --ink:#f7f5ee;
+  --quiet:#c4cdd9;
+}
+.voyage-live.atlas-edition.atlas-editorial.atlas-living :is(#catalog,#practice,#notes,.atlas-closing,#project-exhibition) {
+  isolation:isolate;
+  background:transparent;
+  color:var(--studio-ink);
+  border-color:var(--studio-line);
+  box-shadow:none;
+}
+.voyage-live.atlas-edition.atlas-editorial :is(#catalog,#practice,#notes,.atlas-closing)::before {background:none;pointer-events:none}
+.voyage-live.atlas-edition.atlas-editorial :is(#catalog,#practice,#notes) .atelier-text-link {color:#f6dbb8;border-color:#f6dbb873}
+.voyage-live.atlas-edition.atlas-editorial :is(.atlas-catalog__composition,.atlas-workshop,.atlas-journal) h2 span:last-child,
+.voyage-live.atlas-edition.atlas-editorial .atlas-closing__invitation-copy span:last-child {
+  font-family:var(--lake-type);
+  font-weight:400;
+  font-size:1.12em;
+  color:var(--cover-ember);
+  letter-spacing:-.015em;
+}
+.voyage-live.atlas-edition .atlas-aperture__window {perspective:1200px}
+.voyage-live.atlas-edition .atlas-aperture__mask {
+  transform:rotateY(calc(-13deg * (1 - var(--aperture-open)))) translateZ(0);
+  box-shadow:0 18px 58px #01061191;
+  border:1px solid #ffffff47;
+}
+.voyage-live.atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__views button {color:var(--studio-ink);border-color:var(--studio-line)}
+.voyage-live.atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__views button[aria-pressed=true] {color:var(--studio-paper);background:var(--studio-ink)}
+.voyage-live.atlas-editorial.atlas-living .atlas-catalog .atlas-catalog__toolbar>p {color:var(--studio-muted)}
+.voyage-live.atlas-editorial.atlas-living .atlas-exhibition .atlas-directory__project {
+  --exhibition-ink:#faf9f6;
+  --exhibition-quiet:#cdd6df;
+  --exhibition-paper:#0a121d;
+  --exhibition-window:#121d2c;
+  --exhibition-rule:#ffffff47;
+  background:#04091247;
+  border-top:1px solid var(--studio-line);
+}
+.voyage-live.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__navigation {
+  background:#060e19aa;
+  border-block:1px solid var(--studio-line);
+}
+.voyage-live.atlas-editorial.atlas-living .atlas-exhibition.is-exhibition .atlas-exhibition__stage {background:transparent}
+.voyage-live.atlas-edition.atlas-editorial .atlas-exhibition .atlas-exhibition__visit:focus-visible,
+.voyage-live.atlas-edition.atlas-editorial #catalog :focus-visible,
+.voyage-live.atlas-edition.atlas-editorial .atlas-closing :focus-visible {outline-color:#ffdbac}
+.voyage-live.atlas-edition.atlas-editorial #practice {
+  min-height:105svh;
+  padding-top:clamp(100px,20svh,270px);
+  padding-bottom:clamp(80px,15svh,240px);
+  align-content:center;
+  grid-template-rows:auto auto;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:32px 7%;
+}
+.voyage-live.atlas-edition.atlas-editorial .atlas-workshop .atelier-about__copy p {color:#e9edf5;max-width:40ch;text-shadow:0 1px 6px #03070c}
+.voyage-live.atlas-edition.atlas-editorial .atlas-workshop .atelier-about__copy p:first-child {color:white}
+.voyage-live.atlas-edition.atlas-editorial .atlas-workshop .atelier-about__aside {align-self:end}
+.voyage-live.atlas-edition.atlas-editorial .atlas-workshop .atelier-about__aside:not(.is-spread) .atlas-tabs {display:none}
+.voyage-live.atlas-edition.atlas-editorial .atlas-workshop .atlas-workshop__desk-footer {padding:0;gap:18px;justify-content:flex-end}
+.voyage-live.atlas-edition.atlas-editorial .atlas-workshop .atlas-workshop__desk-footer p {display:none}
+.voyage-live.atlas-edition.atlas-editorial .atlas-workshop .atlas-desk-toggle {border-color:#ffffff80;color:#fff;text-shadow:0 1px 6px black}
+.voyage-live.atlas-edition.atlas-editorial .atlas-workshop .atelier-about__aside.is-spread {padding:24px;background:#070f1ae6}
+.voyage-live.atlas-edition.atlas-editorial .atlas-workshop .atelier-about__aside.is-spread .atlas-tab {margin:0}
+.voyage-live.atlas-edition.atlas-editorial .atlas-journal .atelier-notes__list {border-color:var(--studio-line)}
+.voyage-live.atlas-edition.atlas-editorial .atlas-journal .atlas-journal__entry {background:transparent;color:var(--studio-ink)}
+.voyage-live.atlas-edition.atlas-editorial .atlas-journal .atlas-journal__entry:is(:hover,:focus-visible) h3 {color:#ffdcaf}
+.voyage-live.atlas-edition.atlas-editorial .atlas-journal :is(.atlas-journal__excerpt,.atlas-journal__meta,.atelier-note__category,.atelier-note time) {color:var(--studio-muted)}
+.voyage-live.atlas-edition.atlas-editorial .atlas-closing.atelier-footer {
+  --ink:#fffaf3;--quiet:#e4e5ed;--rule:#ffffff52;
+  padding-top:clamp(65px,11vw,180px);padding-bottom:28px;
+  background:linear-gradient(transparent,#03091440 33%,#040913bd 68%,#030815e6);
+}
+.voyage-live.atlas-edition.atlas-editorial .atlas-closing .atelier-footer__hello:hover {color:#ffdfbd}
+.voyage-live.atlas-edition .atelier-footer__column a:hover {color:#ffdfbd}
+.voyage-live .atelier-footer .atlas-credit {font:450 12px/1.45 var(--body);color:#d6d6db;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){
+  .voyage-live.atlas-edition.atlas-editorial #practice {grid-template-columns:1fr;grid-template-rows:auto auto auto;padding-top:54svh;gap:20px;padding-bottom:65px}
+  .voyage-live.atlas-edition.atlas-editorial #practice .atelier-about__aside {margin-top:0}
+  .voyage-live.atlas-edition.atlas-editorial .atlas-workshop .atlas-workshop__desk-footer {justify-content:flex-start}
+  .voyage-live.atlas-edition.atlas-editorial .atlas-workshop .atlas-workshop__title > span {display:inline}
+  .voyage-live.atlas-edition.atlas-editorial .worlds__visual::after {background:linear-gradient(180deg,transparent 32%,#0308128c 47%,#030814d4 67%,#030814ed 95%)}
+  .voyage-live.atlas-edition.atlas-editorial .worlds__chapter .worlds__chapter-lead {font-size:26px}
+  .voyage-live.atlas-edition.atlas-editorial .atelier-nav .lake-identity {font-size:16px;gap:8px}
+  .voyage-live.atlas-edition.atlas-editorial .atelier-nav .lake-identity small {font-size:11px}
+  .voyage-live.atlas-edition.atlas-editorial .atelier-nav .lake-identity svg {width:29px}
+  .voyage-live.atlas-edition.atlas-editorial .atlas-closing.atelier-footer {padding-bottom:56px}
+  .voyage-live.atlas-edition .atlas-relief__print::after {background:linear-gradient(180deg,#03091166,transparent 20%,transparent 49%,#02071192 72%,#020810e6),rgb(3 8 17 / var(--pass-dark,0))}
+}
+.voyage-live.atlas-edition.atlas-editorial .worlds__hint {display:none}
+.voyage-live.atlas-edition.atlas-editorial .atlas-workshop .atelier-about__copy {
+  background:radial-gradient(ellipse closest-side,#03081388,transparent 100%);
+}
+.voyage-live.atlas-edition.atlas-editorial #practice {
+  background:linear-gradient(90deg, #03091680 12%, #03091673 38%, transparent 62%);
+}
+.voyage-live.atlas-edition.atlas-editorial .atlas-closing .atelier-footer__column a,
+.voyage-live.atlas-edition.atlas-editorial .atlas-closing .atelier-footer__column h3 {
+  color:#f0f2fa;text-shadow:0 1px 5px #000;
+}
+.voyage-live.atlas-edition.atlas-editorial .atlas-closing .atelier-footer__column a:hover {color:#ffdfbd}
+@media(min-width:1000px) {
+  .voyage-live.atlas-editorial.atlas-living.worlds-live .worlds__map {
+    width:60px;right:14px;background:linear-gradient(90deg,transparent,#04081492);backdrop-filter:blur(12px);
+  }
+  .voyage-live.atlas-editorial.atlas-living.worlds-live .worlds__map a {
+    display:flex;justify-content:center;align-items:center;padding-inline:0;min-height:54px;
+  }
+  .voyage-live.atlas-editorial.atlas-living.worlds-live .worlds__map a:not(:hover):not(:focus-visible) .worlds__map-label,
+  .voyage-live.atlas-editorial.atlas-living.worlds-live .worlds__map .worlds__map-label {
+    position:absolute;right:100%;opacity:0;pointer-events:none;padding:8px 12px;
+    white-space:nowrap;background:#030a18d9;transform:translateX(6px);transition:opacity .2s,transform .2s;
+  }
+  .voyage-live.atlas-editorial.atlas-living.worlds-live .worlds__map a:is(:hover,:focus-visible) .worlds__map-label {opacity:1;transform:none}
+}
+@media(max-width:760px) {
+  .voyage-live.atlas-edition.atlas-editorial #practice {background:linear-gradient(transparent 35%,#0309168c 60%,#03091680 84%,transparent)}
+}
+.voyage-live.atlas-editorial.atlas-living .atlas-exhibition .atlas-exhibition__navigation {color:#efeee9}
+.voyage-live.atlas-edition.atlas-editorial .atelier-nav .worlds__motion,
+.voyage-live.atlas-edition.atlas-editorial .atelier-nav .worlds__light {
+  border-color:#d8e2f34f;
+  color:#f5efeb;
+}
+.voyage-live.atlas-edition.atlas-editorial:not(.atlas-opening-visible) .atelier-nav :is(.worlds__light,.worlds__motion) {
+  background:#070f1ccf;
+  backdrop-filter:blur(12px);
+}
+.voyage-live.atlas-edition.atlas-editorial .atelier-nav :is(.worlds__light,.worlds__motion):is(:hover,:focus-visible) {color:#ffdda6}
+.voyage-live.atlas-edition.atlas-editorial.atlas-living #practice .atelier-about__copy p {max-width:37ch}
+.voyage-live.atlas-edition.atlas-editorial .atlas-journal .atlas-journal__entry p {
+  color:#d4dae4;text-shadow:0 1px 6px #03070c;
+}

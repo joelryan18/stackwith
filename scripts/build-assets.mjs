@@ -46,12 +46,12 @@ const builds = [
   },
   {
     ...common,
-    // The two homepage scenes are loaded independently but share Three.js.
-    entryPoints: ["src/assets/js/atlas-relief.js", "src/assets/js/worlds3d.js"],
+    // The portfolio scenes are loaded independently but share Three.js.
+    entryPoints: ["src/assets/js/atlas-relief.js", "src/assets/js/worlds3d.js", "src/assets/js/atlas-banner.js"],
     format: "esm",
     splitting: true,
     chunkNames: "atlas-core.[hash]",
-    plugins: [manifestPlugin({ "src/assets/js/atlas-relief.js": "atlasrelief", "src/assets/js/worlds3d.js": "worlds3d" })],
+    plugins: [manifestPlugin({ "src/assets/js/atlas-relief.js": "atlasrelief", "src/assets/js/worlds3d.js": "worlds3d", "src/assets/js/atlas-banner.js": "atlasbanner" })],
   },
   {
     ...common,
@@ -61,9 +61,9 @@ const builds = [
   },
   {
     ...common,
-    entryPoints: ["src/assets/css/styles.css", "src/assets/css/game.css", "src/assets/css/atelier.css"],
+    entryPoints: ["src/assets/css/portfolio-styles.css", "src/assets/css/atlas-banner.css", "src/assets/css/project-discovery.css", "src/assets/css/styles.css", "src/assets/css/game.css", "src/assets/css/atelier.css"],
     external: ["*.woff2"],
-    plugins: [manifestPlugin({ "src/assets/css/styles.css": "styles", "src/assets/css/game.css": "gamecss", "src/assets/css/atelier.css": "ateliercss" })],
+    plugins: [manifestPlugin({ "src/assets/css/portfolio-styles.css": "portfolioStyles", "src/assets/css/atlas-banner.css": "atlasbannercss", "src/assets/css/project-discovery.css": "projectDiscovery", "src/assets/css/styles.css": "styles", "src/assets/css/game.css": "gamecss", "src/assets/css/atelier.css": "ateliercss" })],
   },
 ];
 

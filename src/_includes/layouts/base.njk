@@ -51,8 +51,12 @@
   <link rel="preload" href="/assets/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/fonts/JetBrainsMono-400.woff2" as="font" type="font/woff2" crossorigin />
   {% endif %}
-  <link rel="stylesheet" href="{{ assets.styles }}" />
+  <link rel="stylesheet" href="{{ assets.portfolioStyles if skyBanner else assets.styles }}" />
   {% if extraStylesheet %}<link rel="stylesheet" href="{{ assets[extraStylesheet] }}" />{% endif %}
+  {% if skyBanner %}
+  <link rel="stylesheet" href="{{ assets.atlasbannercss }}" />
+  <link rel="stylesheet" href="/assets/notes/notes.css" />
+  {% endif %}
   <noscript><style>
     body::before { display: none !important; }        /* never trap behind the boot veil */
     body.anim [data-reveal] { opacity: 1 !important; transform: none !important; }

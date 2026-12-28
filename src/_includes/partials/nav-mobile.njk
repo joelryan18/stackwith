@@ -1,0 +1,34 @@
+{# Native disclosure stays usable when scripts or remote services fail. #}
+<details class="site-menu">
+  <summary>Menu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></summary>
+  <nav class="site-menu__links" aria-label="Primary menu">
+    {% for item in navMenuItems or nav.primary %}
+    <a href="{{ item.href }}"{% if navCurrent == item.key and item.key %} aria-current="page"{% endif %}>{{ item.label }}</a>
+    {% endfor %}
+    {% if not navMenuItems %}
+    <a href="{{ nav.contact.href }}"{% if navCurrent == nav.contact.key %} aria-current="page"{% endif %}>{{ nav.contact.label }}</a>
+    {% endif %}
+  </nav>
+</details>
+<script>
+(() => {
+  const menu = document.currentScript.previousElementSibling;
+  const trigger = menu.querySelector('summary');
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) {
+      event.preventDefault();
+      menu.open = false;
+      trigger.focus();
+    }
+  });
+  menu.addEventListener('click', event => {
+    if (event.target.closest('a[href]')) menu.open = false;
+  });
+  document.addEventListener('pointerdown', event => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  });
+  menu.addEventListener('focusout', event => {
+    if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+  });
+})();
+</script>

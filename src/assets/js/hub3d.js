@@ -1,5 +1,6 @@
 /* Navigation and readable HTML work independently of the optional Atlas.
    worlds-live means a model frame rendered, never just that loading started. */
+import { createVoyage } from "./atlas-voyage.js";
 import { createAtlasDesk } from "./atlas-desk.js";
 import { initAtlasTransitions } from "./atlas-transitions.js";
 import { initAtlasNavigation, createAtlasWayfinding } from "./atlas-navigation.js";
@@ -30,6 +31,7 @@ const intro = document.querySelector(".worlds__intro");
 const header = document.querySelector(".atelier-nav");
 const main = document.querySelector(".atelier-main");
 const catalog = document.getElementById("catalog");
+const voyage = createVoyage(body, intro, catalog);
 const updateDesk = createAtlasDesk({ reduced, body });
 const exhibition = createAtlasExhibition({ reduced, body, onLayout: measure });
 const aperture = createAtlasAperture({ reduced, body });
@@ -128,6 +130,17 @@ let activeLoad;
 let reason = "loading";
 let disposed = false;
 let hasRendered = false;
+// The initial hash may land before fonts, either renderer or the shorter
+// directory are ready. Correct a small offset once after all three settle.
+let initialSection = ["#practice","#notes","#catalog"].includes(location.hash)
+  ? document.getElementById(location.hash.slice(1)) : null;
+let alignTimer;
+const releaseAnchor = () => { clearTimeout(alignTimer); initialSection = null; };
+if (initialSection) {
+  for (const event of ["wheel","pointerdown","keydown","touchstart","hashchange"]) {
+    addEventListener(event,releaseAnchor,{passive:true,once:true});
+  }
+}
 let pressedPointer = null;
 let startX = 0;
 let startY = 0;
@@ -154,6 +167,7 @@ const targetPointer = [0, 0];
 const eligible = () => !reduced.matches && !connection?.saveData && !disposed;
 const opening = createOpeningRelief(reliefCanvas, doorLinks, () => {
   updateSceneControls();
+  queueMicrotask(measure);
   // Let the visitor see and turn the sculpture before warming the larger
   // chapter model. Direct chapter visits and link intent take priority.
   if (eligible() && openingOwnsFrame && !scene && !loading && !warmTimer) {
@@ -172,7 +186,7 @@ window.__hubQ = () => ({
   turn: +turn.toFixed(3), targetTurn: +targetTurn.toFixed(3), paused, reduced: reduced.matches, reason,
   inspectedWorld, inspection: +inspection.toFixed(3), inspectionStage: +inspectionStage.toFixed(3),
   nightEnabled, night: +night.toFixed(3), detailMode, detail: +detail.toFixed(3),
-  loading, inView, galleryCovered, openingOwnsFrame, relief: opening.stats(), hidden: document.hidden, scheduled: !!raf,
+  loading, inView, galleryCovered, voyage: {...voyage.state}, openingOwnsFrame, relief: opening.stats(), hidden: document.hidden, scheduled: !!raf,
   lastFrame: Math.round(lastFrame), phase: +phase.toFixed(3),
   scrollStops: scrollStops.map(Math.round), exhibition: exhibition.stats(), aperture: aperture.stats(), ...(scene?.stats() || {}),
 });
@@ -221,11 +235,13 @@ function readScroll() {
     targetProgress = (next - 1 + fraction) / 4;
   }
   updateChapter(Math.round(targetProgress * 4));
+  voyage.update(opening.live && !!scene, inspectedWorld >= 0, scrollStops[1]);
+  const continuous = body.classList.contains("voyage-live");
   if (reliefCanvas) {
     const bounds = intro.getBoundingClientRect();
     openingTravel = Math.max(0, Math.min(1, -bounds.top / Math.max(1, innerHeight * .48)));
-    openingOwnsFrame = inspectedWorld < 0 && bounds.bottom >= innerHeight * .58;
-    const atHeader = inspectedWorld < 0 && bounds.bottom > header.offsetHeight;
+    openingOwnsFrame = continuous ? voyage.state.horizon : inspectedWorld < 0 && bounds.bottom >= innerHeight * .58;
+    const atHeader = inspectedWorld < 0 && (continuous ? scrollY < scrollStops[1]*.56 : bounds.bottom > header.offsetHeight);
     if (atHeader !== openingAtHeader) {
       openingAtHeader = atHeader;
       body.classList.toggle("atlas-opening-visible", atHeader);
@@ -242,14 +258,13 @@ function readScroll() {
     const start = catalogTop + scrollY - innerHeight * .8;
     // The pale gallery opens into the viewport using native scroll. No second
     // animation loop; reading, paused and keyboard paths stay fully exposed.
-    const aperture = !reduced.matches && !paused && innerWidth > 700
+    const aperture = !continuous && !reduced.matches && !paused && innerWidth > 700
       ? Math.max(0, Math.min(1, catalogTop / Math.max(1, innerHeight * .85))) : 0;
     catalog.style.setProperty("--gallery-inset", `${(aperture * Math.min(innerWidth * .045, 72)).toFixed(1)}px`);
     targetAfter = Math.max(0, Math.min(1, (scrollY - start) / Math.max(1, main.offsetHeight - start)));
     body.classList.toggle("worlds-reading", !!scene && scrollY > start);
-    // The opaque exhibition covers the scene for several reading screens.
-    // Suspend its renderer here without changing the visitor's Pause choice.
-    galleryCovered = catalogTop <= 0 && catalogBounds.bottom >= innerHeight;
+    // The portfolio sky takes over once the last model has left the frame.
+    galleryCovered = continuous ? voyage.state.reading : catalogTop <= 0 && catalogBounds.bottom >= innerHeight;
   }
   wayfinding.update();
   syncPlayback();
@@ -298,6 +313,7 @@ function updateInspectionDetails() {
 }
 function measure() {
   exhibition.measure();
+  voyage.measure();
   if (!visual || !hero) return;
   const bounds = visual.getBoundingClientRect();
   try {
@@ -317,7 +333,21 @@ function measure() {
     scrollStops.push(Math.max(scrollStops.at(-1) + 1, position));
   });
   readScroll();
-  if (paused && scene && !openingOwnsFrame) {
+  if (initialSection && scene && opening.live) {
+    clearTimeout(alignTimer);
+    alignTimer = setTimeout(async () => {
+      await document.fonts.ready;
+      const section = initialSection;
+      if (!section || location.hash !== "#" + section.id) return;
+      releaseAnchor();
+      const offset = section.getBoundingClientRect().top - header.offsetHeight;
+      if (Math.abs(offset) < innerHeight * .36) {
+        window.scrollBy({top:offset,behavior:"instant"});
+        readScroll();
+      }
+    },160);
+  }
+  if (paused && scene && !openingOwnsFrame && !galleryCovered) {
     try { scene.render({ progress, turn, time: phase, pointer, after, inspection, inspectionStage, night, detail }); }
     catch (error) { fallback("render-failed", error); }
   }
@@ -348,9 +378,14 @@ function frame(now) {
   raf = requestAnimationFrame(frame);
 }
 function syncPlayback() {
-  const inactive = !pageActive || document.hidden || !inView || !!menu?.open;
+  const inactive = !pageActive || document.hidden || (!inView && !voyage.state.reading) || !!menu?.open;
   const suspended = inactive || paused;
-  opening.update(eligible(), openingOwnsFrame && !inactive, paused, openingTravel);
+  const continuous = body.classList.contains("voyage-live");
+  // A direct hash link can skip the opening entirely.
+  const restoreSky = voyage.state.active && scene && !opening.live && body.classList.contains("worlds-reading");
+  const showSky = continuous ? voyage.state.visible : openingOwnsFrame || restoreSky;
+  opening.update(eligible(), showSky && !inactive, paused,
+    continuous ? Math.min(1,voyage.state.phase) : openingTravel, continuous ? voyage.state.phase : 0);
   if (!openingOwnsFrame && !inactive) warmWorlds();
   if (suspended || openingOwnsFrame || galleryCovered) {
     if (raf) stop();
@@ -769,9 +804,11 @@ const observer = new IntersectionObserver(([entry]) => {
   inView = entry.isIntersecting;
   syncPlayback();
 }, { rootMargin: "80px" });
-if (main) observer.observe(main);
+observer.observe(document.body);
 const resizeObserver = new ResizeObserver(measure);
-if (visual) resizeObserver.observe(visual);
+for (const el of [visual, catalog, document.querySelector("#practice"), document.querySelector("#notes")]) {
+  if (el) resizeObserver.observe(el);
+}
 canvas?.addEventListener("webglcontextlost", event => {
   event.preventDefault();
   fallback("context-lost");

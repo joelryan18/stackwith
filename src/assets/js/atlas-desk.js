@@ -14,12 +14,14 @@ export function createAtlasDesk({ reduced, body }) {
     animations = [];
   };
   toggle.hidden = false;
+  toggle.setAttribute("aria-expanded", "false");
   toggle.addEventListener("click", () => {
     stopAnimations();
     const before = cards.map(card => card.getBoundingClientRect());
     spread = !spread;
     aside.classList.toggle("is-spread", spread);
-    toggle.querySelector("[data-desk-label]").textContent = spread ? "Stack tabs" : "Show all tabs";
+    toggle.setAttribute("aria-expanded", String(spread));
+    toggle.querySelector("[data-desk-label]").textContent = spread ? "Close tabs" : "Open my tabs";
     if (!motionAllowed() || !Element.prototype.animate) return;
     cards.forEach((card, i) => {
       const after = card.getBoundingClientRect();
@@ -37,7 +39,7 @@ export function createAtlasDesk({ reduced, body }) {
   return function updateDesk() {
     if (!motionAllowed()) return;
     const bounds = aside.getBoundingClientRect();
-    if (bounds.top < innerHeight && bounds.bottom > 0) {
+    if (bounds.top < innerHeight && bounds.bottom > 0 && !body.classList.contains("voyage-live")) {
       const amount = Math.max(0, Math.min(1, (innerHeight - bounds.top) / (innerHeight * .9)));
       deck.style.setProperty("--desk-spread", amount.toFixed(3));
     }

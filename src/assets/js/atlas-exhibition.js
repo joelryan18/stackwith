@@ -49,13 +49,13 @@ export function createAtlasExhibition({ reduced, body, onLayout } = {}) {
   let selected = -1;
   let writtenX = "";
   let initialPageHash = null;
-  let viewMode = "gallery";
+  let viewMode = "index";
   let measuredMode = "gallery";
   let layout = "reading";
   const writtenFocus = panels.map(() => "");
   // Presentation belongs to this tab, without changing the route or project
   // content. Storage denial leaves both views fully usable for this visit.
-  try { if (sessionStorage.getItem("atlas-exhibition-view") === "index") viewMode = "index"; } catch { /* Optional preference. */ }
+  try { if (sessionStorage.getItem("atlas-exhibition-view") === "gallery") viewMode = "gallery"; } catch { /* Optional preference. */ }
   const clamp = value => Math.max(0, Math.min(1, value));
   const panelIndex = key => panels.findIndex(panel => panel.dataset.project === key);
   const eligible = () => viewMode === "gallery" && wide.matches && !motion.matches && !connection?.saveData;

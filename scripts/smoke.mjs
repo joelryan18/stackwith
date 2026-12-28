@@ -88,23 +88,279 @@ for (const p of ["/", "/axon.html", "/about.html", "/lab.html", "/game.html", "/
 const hubWait = (expression, timeout = 15000) => evalJs(`new Promise(resolve => { const start = performance.now(); const poll = () => (${expression}) ? resolve(true) : performance.now() - start > ${timeout} ? resolve(false) : setTimeout(poll, 100); poll(); })`);
 const hubReady = () => hubWait("window.__hubQ?.().ready", 30000);
 const reliefReady = () => hubWait("window.__hubQ?.().relief.live");
+const freshCover = async (settle) => {
+  await go("about:blank", 70);
+  await go(BASE + "/", settle);
+};
+const reliefPoster = 'document.querySelector(".atlas-relief picture img")';
+const reliefStill = `!window.__hubQ().relief.live && document.querySelector(".atlas-relief__tools").hidden && document.querySelector("[data-eclipse]").checkVisibility() && document.querySelector("[data-dusk]").checkVisibility() && document.querySelector("[data-split]").hidden && ${reliefPoster}.naturalWidth > 0`;
+const skippedRenderers = '!performance.getEntriesByType("resource").some(r => r.name.includes("/worlds3d.") || r.name.includes("/atlas-relief.") || r.name.endsWith("/worlds-atlas.glb"))';
+const elementCenter = selector => evalJs(`(() => {
+  const element = document.querySelector(${JSON.stringify(selector)});
+  const rect = element.getBoundingClientRect();
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+})()`);
 await go(BASE + "/", 2500);
 check("hub: the opening renders four project moons", await reliefReady() && await evalJs('window.__hubQ().relief.moons === 4 && window.__hubQ().relief.triangles > 10000 && window.__hubQ().relief.frames > 0 && document.querySelector(".atlas-relief").dataset.live === "true"'));
 check("hub: the chapter scene renders", await hubReady());
 check("hub: four project destinations", (await evalJs('[...document.querySelectorAll("a[data-unit]")].map(a => a.getAttribute("href")).join(",")')) === "/anime.html,/lab.html,/game.html,/axon.html");
 check("hub: four readable story chapters", await evalJs('document.querySelectorAll(".worlds__chapter").length === 4 && [...document.querySelectorAll(".worlds__chapter")].every(c => c.textContent.trim().length > 100 && c.querySelector("a[href]"))'));
 check("hub: brand and hero", await evalJs('document.querySelector(".atelier-brand b").textContent === "stackwith.me" && document.querySelector("h1").textContent.trim() === "Joel Ryan" && document.querySelector(".lake-byline").textContent.trim() === "Creative developer"'));
-check("hub: canonical navigation", (await evalJs('[...document.querySelectorAll(".atelier-nav__links a")].map(a => a.getAttribute("href")).join(",")')) === "/blog/,/#catalog,/about.html,/contact.html");
+check("hub: canonical navigation", (await evalJs('[...document.querySelectorAll(".atelier-nav__links a")].map(a => a.getAttribute("href")).join(",")')) === "/blog/,/projects.html,/about.html,/contact.html");
 check("hub: live marker follows geometry", await evalJs('document.body.classList.contains("worlds-live") && window.__hubQ().frames > 0 && window.__hubQ().drawCalls > 20 && window.__hubQ().worlds === 4'));
 check("hub: authored architecture is loaded locally", await evalJs('window.__hubQ().authoredMeshes > 0 && window.__hubQ().triangles > 50000 && performance.getEntriesByType("resource").some(r => r.name.endsWith("/assets/3d/worlds-atlas.glb"))'));
-
-check("hub: the cookie notice clears project links", await evalJs('document.querySelector(".atlas-doors").getBoundingClientRect().bottom <= document.querySelector(".consent").getBoundingClientRect().top + 1'));
-await evalJs('document.querySelector(".worlds__motion").click();document.querySelector("[data-eclipse]").click()');
-check("hub: paused eclipse", await evalJs('window.__hubQ().relief.eclipse === 1 && document.querySelector("[data-eclipse]").ariaPressed === "true"'));
+check("hub: enhanced desktop renderer is active", await evalJs('window.__hubQ().contactShadows && window.__hubQ().windows > 0'));
+check("hub: immersive aperture and atmosphere render", await evalJs('window.__hubQ().immersive && window.__hubQ().bloom && window.__hubQ().apertureSegments === 12 && window.__hubQ().particles >= 1000'));
+check("hub: canvas fills the viewport", await evalJs('(() => { const r = document.getElementById("hubgl").getBoundingClientRect(); return r.width === innerWidth && r.height >= innerHeight - 1; })()'));
+check("hub: visible world entries identify all four destinations", await evalJs('[...document.querySelectorAll(".atlas-doors a")].every(a => a.checkVisibility()) && [...document.querySelectorAll(".atlas-doors a")].map(a => a.pathname).join(",") === "/anime.html,/lab.html,/game.html,/axon.html"'));
+const firstFrames = await evalJs('({ atlas:window.__hubQ().frames, relief:window.__hubQ().relief.frames })');
+check("hub: the orbit animates while the covered chapter scene sleeps", await hubWait(`window.__hubQ().openingOwnsFrame && !window.__hubQ().scheduled && window.__hubQ().frames === ${firstFrames.atlas} && window.__hubQ().relief.frames > ${firstFrames.relief}`));
+const firstWorld = await elementCenter('.atlas-doors a[data-world="0"]');
+await S("Input.dispatchMouseEvent", { type: "mouseMoved", ...firstWorld });
+check("hub: hovering a project brings forward its moon and identifies it", await hubWait('window.__hubQ().relief.selectedPart === 0 && window.__hubQ().relief.focus > .85 && document.querySelector("[data-relief-title]").textContent === document.querySelector(".atlas-door__title").textContent && document.querySelector("[data-relief-figure]").textContent === "Moon 01"'));
+await S("Input.dispatchMouseEvent", { type: "mousePressed", ...firstWorld, button: "left", clickCount: 1 });
+await S("Input.dispatchMouseEvent", { type: "mouseReleased", ...firstWorld, button: "left", clickCount: 1 });
+check("hub: clicking a world opens its focused inspection and project link", await hubWait('window.__hubQ().inspectedWorld === 0 && document.activeElement.id === "atlas-lens-title" && !document.querySelector(".atlas-lens").hidden && document.querySelector("[data-lens-project]").pathname === "/anime.html"'));
+check("hub: the inspection activates its renderer and pauses the opening", await hubWait(`window.__hubQ().relief.paused && window.__hubQ().frames > ${firstFrames.atlas}`));
+await evalJs('document.querySelector("[data-lens-close]").click()');
+check("hub: closing inspection restores world entries", await hubWait('window.__hubQ().inspectedWorld === -1 && !window.__hubQ().relief.paused && document.querySelector(".atlas-doors").checkVisibility() && document.querySelector(".atlas-lens").hidden'));
+const hubDrag = await elementCenter('#atlas-relief-canvas');
+const initialAngle = await evalJs("window.__hubQ().relief.angle");
+await S("Input.dispatchMouseEvent", { type: "mousePressed", ...hubDrag, button: "left", clickCount: 1 });
+await S("Input.dispatchMouseEvent", { type: "mouseMoved", x: hubDrag.x + 110, y: hubDrag.y, button: "left", buttons: 1 });
+await S("Input.dispatchMouseEvent", { type: "mouseReleased", x: hubDrag.x + 110, y: hubDrag.y, button: "left", clickCount: 1 });
+check("hub: dragging rotates the planet and releases the pointer", await hubWait(`Math.abs(window.__hubQ().relief.angle - ${initialAngle}) > .2 && !document.getElementById("atlas-relief-canvas").hasAttribute("data-turning")`));
+check("hub: a drag never activates a destination", await evalJs('window.__hubQ().inspectedWorld === -1 && window.__hubQ().targetProgress < .01'));
+await evalJs(`document.querySelector(".worlds__motion").click(); document.querySelector('[data-relief-turn="1"]').focus()`);
+const manualFrame = await evalJs("window.__hubQ().relief");
+await S("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" });
+await S("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+check("hub: keyboard turn redraws the paused planet on demand", await hubWait(`window.__hubQ().paused && window.__hubQ().relief.frames === ${manualFrame.frames + 1} && window.__hubQ().relief.angle > ${manualFrame.angle + .12}`));
+await evalJs('document.querySelector("[data-eclipse]").click()');
+check("hub: eclipse renders on demand with motion paused", await evalJs('window.__hubQ().relief.eclipse === 1 && window.__hubQ().relief.paused && document.querySelector("[data-eclipse]").getAttribute("aria-pressed") === "true" && window.__hubQ().relief.fragments > 500'));
+await evalJs('document.querySelector(".worlds__motion").click()');
+const planet = await evalJs('(() => { const [x,y] = window.__hubQ().relief.center; const rect = document.querySelector("#atlas-relief-canvas").getBoundingClientRect(); return { x: rect.left + x * rect.width, y: rect.top + y * rect.height }; })()');
+await S("Input.dispatchMouseEvent", { type: "mousePressed", ...planet, button: "left", clickCount: 1 });
+await S("Input.dispatchMouseEvent", { type: "mouseReleased", ...planet, button: "left", clickCount: 1 });
+check("hub: tapping the planet animates back to dusk", await hubWait('window.__hubQ().relief.eclipse === 0 && document.querySelector("[data-dusk]").getAttribute("aria-pressed") === "true" && window.__hubQ().inspectedWorld === -1'));
+await evalJs('document.getElementById("atlas-relief-unfold").click()');
+check("hub: flight reaches the ice belt", await hubWait('window.__hubQ().relief.spread === 1 && window.__hubQ().relief.iceCount > 1000 && window.__hubQ().relief.triangles > 200000 && document.getElementById("atlas-relief-unfold").getAttribute("aria-pressed") === "true"'));
+await evalJs('document.getElementById("atlas-relief-unfold").click()');
+check("hub: flight returns to the valley", await hubWait('window.__hubQ().relief.spread === 0 && document.getElementById("atlas-relief-unfold").getAttribute("aria-pressed") === "false"'));
+await evalJs('document.querySelector(".lake-camera").click()');
+check("hub: photo mode opens at the current exposure", await evalJs('document.body.classList.contains("lake-shooting") && document.activeElement.matches(".lake-exposure input") && document.activeElement.value === "0"'));
+await evalJs('document.activeElement.value = 58; document.activeElement.dispatchEvent(new Event("input"))');
+check("hub: the camera can set a partial eclipse", await evalJs('window.__hubQ().relief.eclipse === .58'));
+await S("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+await S("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+check("hub: closing the camera restores focus", await evalJs('document.activeElement.matches(".lake-camera") && !document.body.classList.contains("lake-shooting")'));
 await evalJs('document.querySelector("[data-dusk]").click()');
-check("hub: back to dusk", await evalJs('window.__hubQ().relief.eclipse === 0 && document.querySelector("[data-dusk]").ariaPressed === "true"'));
-check("hub: 3 field notes", await evalJs('[...document.querySelectorAll(".atelier-note")].filter(a => a.pathname.startsWith("/blog/")).length === 3'));
-check("hub: footer sitemap", await evalJs('["/privacy.html","/terms.html","/about.html","/contact.html","/axon.html","/anime.html","/blog/","/lab.html","/game.html"].every(h => [...document.querySelectorAll(".atelier-footer a")].some(a => a.getAttribute("href") === h))'));
+await evalJs('document.querySelector(".atlas-doors a[data-world=\\"1\\"]").focus()');
+await S("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" });
+await S("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+check("hub: world entry opens its matching inspection with a keyboard", await hubWait('window.__hubQ().inspectedWorld === 1 && document.activeElement.id === "atlas-lens-title" && document.querySelector("[data-lens-project]").pathname === "/lab.html"'));
+await evalJs('document.querySelector("[data-lens-close]").click()');
+await hubWait('window.__hubQ().openingOwnsFrame && scrollY <= 2');
+check("hub: the cover's local print decodes", await evalJs(`${reliefPoster}.complete && ${reliefPoster}.naturalWidth > 600 && new URL(${reliefPoster}.currentSrc).origin === location.origin`));
+check("hub: gallery images decode", await evalJs('Promise.all([...document.querySelectorAll(".atlas-exhibition__art img")].map(async image => { image.loading = "eager"; try { await image.decode(); return image.naturalWidth > 600; } catch { return false; } })).then(values => values.length === 4 && values.every(Boolean))'));
+await evalJs('document.getElementById("catalog").scrollIntoView({block:"start",behavior:"instant"})');
+check("hub: project index is the initial view", await evalJs('document.querySelector("[data-exhibition]").dataset.exhibitionMode === "index"'));
+await evalJs('document.querySelector("[data-exhibition-view=gallery]").click()');
+await hubWait('document.querySelector("[data-exhibition]").dataset.exhibitionMode === "gallery"');
+await evalJs('document.querySelector("[data-exhibition-jump=lab]").click()');
+check("hub: exhibition index selects its project and shareable URL", await hubWait('document.querySelector("[data-exhibition]").dataset.exhibitionActive === "lab" && document.querySelector("[data-exhibition-jump=lab]").getAttribute("aria-current") === "location" && location.hash === "#exhibit-lab"', 10000), JSON.stringify(await evalJs('({active:document.querySelector("[data-exhibition]").dataset.exhibitionActive,hash:location.hash,scrollY})')));
+await evalJs('document.querySelector("a[data-unit=arena]").focus()');
+check("hub: keyboard focus reveals its project panel", await hubWait('document.querySelector("[data-exhibition]").dataset.exhibitionActive === "arena" && document.activeElement.dataset.unit === "arena"'));
+await evalJs('document.querySelector("[data-exhibition-jump=arena]").focus()');
+await S("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+await S("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+check("hub: exhibition index tab order follows the project order", await evalJs('document.activeElement.dataset.exhibitionJump === "axon"'));
+await evalJs('document.querySelector(".worlds__map a[href=\\"#hero\\"]").click()');
+await hubWait('window.__hubQ().openingOwnsFrame && scrollY <= 2');
+check("hub: recent notes and author", await evalJs('document.querySelectorAll(".atelier-note").length === 3 && [...document.querySelectorAll(".atelier-note")].every(a => a.pathname.startsWith("/blog/")) && document.body.textContent.includes("Joel Ryan")'));
+check("hub: footer site index", await evalJs('["/privacy.html","/terms.html","/about.html","/contact.html","/axon.html","/anime.html","/blog/","/lab.html","/game.html","/projects.html"].every(h => document.querySelector(".atelier-footer a[href=\\"" + h + "\\"]"))'));
+
+await evalJs('document.querySelector(".worlds__motion").click()');
+const pausedAt = await evalJs("window.__hubQ().frames");
+const pausedReliefAt = await evalJs("window.__hubQ().relief.frames");
+await sleep(350);
+check("hub: pause stops the visible sky", await evalJs(`window.__hubQ().paused && window.__hubQ().relief.paused && window.__hubQ().relief.frames === ${pausedReliefAt} && document.querySelector(".worlds__motion").getAttribute("aria-pressed") === "true"`));
+await evalJs('scrollTo({top: window.__hubQ().scrollStops[1], behavior:"instant"})');
+await sleep(150);
+check("hub: paused page still scrolls without moving the sky", await evalJs('scrollY > 0 && window.__hubQ().targetProgress > .2 && window.__hubQ().frames === ' + pausedAt), JSON.stringify(await evalJs('({ scrollY, ...window.__hubQ() })')));
+await evalJs('document.querySelector(".worlds__motion").click(); document.querySelector("#story-lab .worlds__category").scrollIntoView({block:"center",behavior:"instant"})');
+check("hub: scrolling opens the crystal world", await hubWait('window.__hubQ().frames > ' + pausedAt + ' && window.__hubQ().opened[1] > .7 && window.__hubQ().opened[0] < .1'));
+await evalJs('document.querySelector("#story-software .worlds__category").scrollIntoView({block:"center",behavior:"instant"})');
+check("hub: last chapter opens the software world", await hubWait('window.__hubQ().opened[3] > .7 && window.__hubQ().opened[1] < .1'));
+
+// Real chapter links must align their copy, set focus, and select the matching
+// world. Activate the first link with Enter to exercise keyboard navigation.
+await evalJs('document.querySelector(".worlds__map a[href=\\"#story-anime\\"]").focus()');
+await S("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" });
+await S("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+check("hub: keyboard chapter navigation", await hubWait('window.__hubQ()?.opened[0] > .99 && document.activeElement.id === "story-anime" && location.hash === "#story-anime"'));
+for (const [index, id] of ["story-lab", "story-game", "story-software"].entries()) {
+  await evalJs(`document.querySelector('.worlds__map a[href="#${id}"]').click()`);
+  check(`hub: ${id} chapter link`, await hubWait(`window.__hubQ()?.opened[${index + 1}] > .99 && document.activeElement.id === "${id}" && document.querySelector('.worlds__map a[aria-current]').hash === "#${id}"`));
+}
+check("hub: next-world links connect the complete tour", await evalJs('[...document.querySelectorAll(".worlds__next")].map(a => a.hash).join(",") === "#story-lab,#story-game,#story-software,#catalog"'));
+await evalJs('document.querySelector("#story-anime .worlds__next").focus()');
+await S("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r", text: "\r", unmodifiedText: "\r" });
+await S("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+check("hub: next-world keyboard action aligns and focuses the next chapter", await hubWait('window.__hubQ()?.opened[1] > .99 && document.activeElement.id === "story-lab" && location.hash === "#story-lab"'));
+
+// Decorative drag never consumes vertical scrolling; native dialog supplies
+// keyboard focus containment and restores focus when Escape closes it.
+await metrics(390, 844, true);
+await evalJs('scrollTo({top:0,behavior:"instant"})');
+await sleep(500);
+check("hub: mobile has no horizontal overflow", await evalJs("document.documentElement.scrollWidth <= innerWidth"));
+check("hub: mobile directory keeps every preview in the reading flow", await evalJs('!document.querySelector("[data-directory]").classList.contains("is-interactive") && [...document.querySelectorAll(".atlas-directory__preview")].every(p => !p.hasAttribute("aria-hidden") && getComputedStyle(p).visibility === "visible")'));
+const touchArt = await elementCenter("#atlas-relief-canvas");
+await S("Input.synthesizeScrollGesture", { ...touchArt, yDistance: -280, gestureSourceType: "touch", speed: 700 });
+check("hub: vertical touch scrolling crosses the canvas", await hubWait('scrollY > 120', 3000));
+check("hub: native scrolling moves the camera toward the planet", await hubWait('window.__hubQ().relief.travel > .15'));
+await evalJs('scrollTo({top:0,behavior:"instant"})');
+await evalJs('document.querySelector(".atelier-menu-toggle").click()');
+check("hub: mobile dialog opens and receives focus", await evalJs('document.querySelector(".atelier-menu").open && document.querySelector(".atelier-menu").contains(document.activeElement) && document.querySelector(".atelier-menu-toggle").getAttribute("aria-expanded") === "true"'));
+await S("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+await S("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+await sleep(150);
+check("hub: Escape closes dialog and returns focus", await evalJs('!document.querySelector(".atelier-menu").open && document.activeElement === document.querySelector(".atelier-menu-toggle") && !document.documentElement.classList.contains("atelier-menu-open")'));
+await evalJs('document.querySelector("#story-lab .worlds__category").scrollIntoView({block:"center",behavior:"instant"})');
+check("hub: mobile world matches its visible chapter", await hubWait('window.__hubQ().opened[1] > .7 && window.__hubQ().opened[0] < .1'));
+await metrics(320, 720, true);
+await sleep(200);
+check("hub: narrow mobile has no horizontal overflow", await evalJs("document.documentElement.scrollWidth <= innerWidth"));
+await evalJs('scrollTo({top:0,behavior:"instant"})');
+await sleep(200);
+check("hub: narrow overview actions clear the chapter strip", await evalJs('(() => { const map = document.querySelector(".worlds__map").getBoundingClientRect(); return [...document.querySelectorAll(".worlds__actions a")].every(a => a.getBoundingClientRect().bottom < map.top); })()'));
+for (const [index, id] of ["story-anime", "story-lab", "story-game", "story-software"].entries()) {
+  await evalJs(`document.querySelector('.worlds__map a[href="#${id}"]').click()`);
+  await hubWait(`window.__hubQ()?.opened[${index}] > .99`);
+  check(`hub: narrow ${id} action stays visible and reachable`, await evalJs(`(() => {
+    const action = document.querySelector('#${id} [data-project-open]');
+    const r = action.getBoundingClientRect();
+    const map = document.querySelector('.worlds__map').getBoundingClientRect();
+    const motion = document.querySelector('.worlds__motion').getBoundingClientRect();
+    const clear = other => r.right <= other.left || r.left >= other.right || r.bottom <= other.top || r.top >= other.bottom;
+    return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth && clear(map) && clear(motion)
+      && action.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  })()`));
+}
+// The catalog anchor reserves room for the header. Move inside the section
+// to exercise the point where it completely covers the underlying scene.
+await evalJs('scrollTo({top:document.getElementById("catalog").getBoundingClientRect().top + scrollY + innerHeight * .5,behavior:"instant"})');
+check("hub: the reading sky replaces the chapter renderer", await hubWait('window.__hubQ().galleryCovered && !window.__hubQ().scheduled'));
+const readingMotion = await evalJs('(() => { const b = document.querySelector(".worlds__motion"); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, reachable: b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) }; })()');
+check("hub: motion control stays reachable while browsing projects", readingMotion.reachable);
+await S("Input.dispatchMouseEvent", { type: "mousePressed", x: readingMotion.x, y: readingMotion.y, button: "left", clickCount: 1 });
+await S("Input.dispatchMouseEvent", { type: "mouseReleased", x: readingMotion.x, y: readingMotion.y, button: "left", clickCount: 1 });
+const readingPausedAt = await evalJs('window.__hubQ().frames');
+const pausedSky = await evalJs('window.__hubQ().relief.frames');
+await sleep(250);
+check("hub: the reading sky pauses", await evalJs('window.__hubQ().relief.frames === ' + pausedSky));
+check("hub: visible reading control pauses the background", await evalJs('window.__hubQ().paused && window.__hubQ().frames === ' + readingPausedAt));
+await evalJs('document.querySelector(".worlds__motion").focus()');
+// CDP needs the native character payload for Chrome to synthesize a button
+// click from Enter. A key event without text reports keydown/keyup but does
+// not activate the focused control in this headless setup.
+await S("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" });
+await S("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+check("hub: keyboard resumes motion behind the gallery", await hubWait('!window.__hubQ().paused && window.__hubQ().galleryCovered && !window.__hubQ().scheduled'));
+await evalJs('document.querySelector("#story-software").scrollIntoView({block:"center",behavior:"instant"})');
+check("hub: the uncovered chapter animates again", await hubWait('!window.__hubQ().galleryCovered && window.__hubQ().frames > ' + readingPausedAt));
+await evalJs('scrollTo({top:document.body.scrollHeight,behavior:"instant"})');
+await sleep(150);
+check("hub: footer retains a reachable motion control", await evalJs('(() => { const b = document.querySelector(".worlds__motion"); const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })()'));
+// Force a new document before asserting hash boot. Navigating from the
+// already-open homepage to this fragment is same-document navigation and does
+// not exercise the direct URL boot path.
+await go("about:blank", 150);
+await go(BASE + "/#story-lab", 2500);
+await hubReady();
+check("hub: direct chapter URL selects its world", await hubWait('window.__hubQ()?.opened[1] > .7'));
+
+await metrics(1440, 900);
+await go("about:blank", 100);
+await go(BASE + "/#practice", 2000);
+check("hub: direct About link stays below the header after loading 3D", await hubReady() && await hubWait('Math.abs(document.querySelector("#practice").getBoundingClientRect().top - document.querySelector(".atelier-nav").offsetHeight) < 3', 3000));
+
+// The mechanical composition remains available from the menu.
+await go(BASE + "/?view=stack", 2200);
+check("hub: alternate dial keeps all four parts", await reliefReady() && await evalJs('window.__hubQ().relief.parts === 4 && document.querySelector("[data-eclipse]").hidden && !document.querySelector("[data-split]").hidden'));
+await evalJs('document.querySelector(".worlds__motion").click()');
+const stackDrag = await elementCenter("#atlas-relief-canvas");
+await evalJs('document.querySelector("[data-split]").click()');
+check("hub: all four parts separate on demand while paused", await evalJs('window.__hubQ().relief.spread === 1 && window.__hubQ().relief.paused && document.querySelector("[data-split]").getAttribute("aria-pressed") === "true"'));
+await evalJs('document.querySelector(".worlds__motion").click(); document.querySelector("[data-split]").click()');
+check("hub: the mechanism reassembles", await hubWait('window.__hubQ().relief.spread < .03'));
+await S("Input.dispatchMouseEvent", { type: "mousePressed", ...stackDrag, button: "left", clickCount: 1 });
+await S("Input.dispatchMouseEvent", { type: "mouseReleased", ...stackDrag, button: "left", clickCount: 1 });
+check("hub: tapping the dial separates the four parts", await hubWait('window.__hubQ().relief.spread > .9 && window.__hubQ().inspectedWorld === -1'));
+await evalJs('document.querySelector("[data-split]").click()');
+check("hub: each project has a local 3D preview", await evalJs('[...document.querySelectorAll(".work-shot img")].filter(i => i.complete && i.naturalWidth >= 320 && new URL(i.currentSrc).origin === location.origin).length === 4'));
+
+// Media preference changes must stop a scene already running, then cold-load
+// reduced-motion pages without downloading the renderer at all.
+await S("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+await sleep(150);
+check("hub: reduced motion stops an existing scene", await evalJs('!window.__hubQ().ready && !document.body.classList.contains("worlds-live")'));
+await freshCover(1800);
+await hubWait('typeof window.__hubQ === "function"');
+check("hub: reduced-motion poster and reading version", await evalJs(`${reliefStill} && window.__hubQ().reason === "reduced-motion" && window.__hubQ().frames === 0 && document.querySelectorAll(".worlds__chapter [data-project-open]").length === 4`));
+check("hub: reduced motion skips both 3D renderers and the model", await evalJs(skippedRenderers));
+await S("Emulation.setEmulatedMedia", { features: [] });
+check("hub: motion preference can restart the scenes", await reliefReady() && await hubReady());
+await metrics(1440, 900);
+
+const { identifier: hubSaveData } = await S("Page.addScriptToEvaluateOnNewDocument", { source: 'window.__atlasData = Object.assign(new EventTarget(), { saveData: true }); Object.defineProperty(navigator, "connection", { configurable: true, value: window.__atlasData });' });
+await freshCover(1800);
+await hubWait('typeof window.__hubQ === "function"');
+check("hub: data saving uses the poster and readable chapters", await evalJs(`${reliefStill} && window.__hubQ().reason === "save-data" && !window.__hubQ().ready && window.__hubQ().frames === 0 && document.querySelectorAll(".worlds__chapter [data-project-open]").length === 4`));
+check("hub: data saving skips both renderers and the model", await evalJs(skippedRenderers));
+await evalJs('window.__atlasData.saveData = false; window.__atlasData.dispatchEvent(new Event("change"))');
+check("hub: disabling data saving starts the scenes", await reliefReady() && await hubReady());
+await evalJs('window.__atlasData.saveData = true; window.__atlasData.dispatchEvent(new Event("change"))');
+check("hub: enabling data saving stops the running scenes", await hubWait(`${reliefStill} && window.__hubQ().reason === "save-data" && !window.__hubQ().ready && !document.body.classList.contains("worlds-live")`));
+await evalJs('window.__atlasData.saveData = false; window.__atlasData.dispatchEvent(new Event("change"))');
+check("hub: the sky reacquires its graphics context after data saving", await reliefReady());
+await S("Page.removeScriptToEvaluateOnNewDocument", { identifier: hubSaveData });
+
+await freshCover(2000);
+await hubReady();
+await evalJs('document.getElementById("atlas-relief-canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext()');
+check("hub: loss of the opening context restores its print and preserves the chapters", await hubWait(`${reliefStill} && window.__hubQ().ready && document.body.classList.contains("worlds-live")`));
+await evalJs('(() => { const canvas = document.getElementById("hubgl"); const gl = canvas.getContext("webgl2") || canvas.getContext("webgl"); gl.getExtension("WEBGL_lose_context").loseContext(); })()');
+await sleep(200);
+check("hub: lost WebGL context restores the reading version", await evalJs('window.__hubQ().reason === "context-lost" && !window.__hubQ().ready && !document.body.classList.contains("worlds-live") && document.querySelector(".worlds__poster").naturalWidth > 0'));
+
+await S("Network.enable");
+await S("Network.setBlockedURLs", { urls: ["*worlds-atlas.glb*"] });
+await freshCover(2500);
+check("hub: failed chapter model retains the interactive sky and reading version", await hubWait('window.__hubQ().relief.live && window.__hubQ().reason === "unavailable" && !window.__hubQ().ready && window.__hubQ().frames === 0 && !document.body.classList.contains("worlds-live") && document.querySelectorAll(".worlds__chapter [data-project-open]").length === 4'));
+await S("Network.setBlockedURLs", { urls: [] });
+await S("Network.disable");
+
+const { identifier: hubNoGL } = await S("Page.addScriptToEvaluateOnNewDocument", { source: 'const originalContext = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function(type, ...args) { return /webgl/.test(type) ? null : originalContext.call(this, type, ...args); };' });
+await freshCover(2500);
+check("hub: unavailable WebGL has an honest fallback", await hubWait(`${reliefStill} && window.__hubQ().reason === "unavailable" && !document.body.classList.contains("worlds-live") && window.__hubQ().frames === 0 && !window.__hubQ().ready`));
+check("hub: navigation survives renderer failure", await evalJs('document.querySelectorAll(".atelier-nav__links a").length === 4 && document.querySelectorAll(".worlds__chapter [data-project-open]").length === 4'));
+await S("Page.removeScriptToEvaluateOnNewDocument", { identifier: hubNoGL });
+
+await S("Emulation.setScriptExecutionDisabled", { value: true });
+await freshCover(1200);
+check("hub: no-JS poster and project links", await evalJs(`!document.body.classList.contains("worlds-live") && document.querySelector(".atlas-relief__tools").hidden && ${reliefPoster}.naturalWidth > 0 && document.querySelectorAll("a[data-unit]").length === 4`));
+await metrics(390, 844, true);
+check("hub: no-JS mobile navigation stays visible", await evalJs('getComputedStyle(document.querySelector(".atelier-nav__links")).display !== "none" && document.documentElement.scrollWidth <= innerWidth'));
+await S("Emulation.setScriptExecutionDisabled", { value: false });
+await metrics(1440, 900);
+
+if (process.argv.includes("--hub") || process.env.SMOKE_SCOPE === "hub") {
+  console.log(failed ? "FAILED: " + failed : "ALL PASS (homepage)");
+  ws.close(); chrome.kill(); server.close();
+  process.exit(failed ? 1 : 0);
+}
 
 /* ---- 2b · axon page runtime ---- */
 await go(BASE + "/axon.html", 4000);

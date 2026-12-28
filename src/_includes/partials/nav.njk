@@ -1,0 +1,23 @@
+{#  Primary nav — light/editorial treatment (.nav).
+    Links come from src/_data/nav.js. Do not hand-edit link lists here. #}
+<header class="nav is-scrolled">
+  <a href="/" class="nav__brand" aria-label="stackwith.me home">
+    <span class="nav__mark" aria-hidden="true">
+      <svg viewBox="0 0 28 28"><path d="M2 14h5l3-7 6 14 3-7h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </span>
+    <span class="nav__word">STACKWITH.ME</span>
+  </a>
+  <nav class="nav__links" aria-label="Primary">
+    {%- for item in nav.primary %}
+    <a href="{{ item.href }}"{% if navCurrent == item.key %} aria-current="page"{% endif %}>{{ item.label }}</a>
+    {%- endfor %}
+  </nav>
+  <div class="nav__right">
+    {%- if navCurrent == "contact" %}
+    <a href="/blog/" class="btn btn--ghost">Notes</a>
+    {%- else %}
+    <a href="{{ nav.contact.href }}" class="btn btn--ghost">{{ nav.contact.label }}</a>
+    {%- endif %}
+  </div>
+  {% include "partials/nav-mobile.njk" %}
+</header>

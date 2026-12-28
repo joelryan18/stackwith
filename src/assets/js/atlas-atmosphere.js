@@ -132,7 +132,7 @@ export function addAtlasAtmosphere({ scene, root, geo, mat, materials }) {
     vertexShader: `
       varying vec3 vDirection;
       void main() {
-        vDirection = position;
+        vDirection = mat3(viewMatrix) * position;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
       }`,
     fragmentShader: `
@@ -141,15 +141,49 @@ export function addAtlasAtmosphere({ scene, root, geo, mat, materials }) {
       uniform float uNight;
       uniform vec3 uWarm;
       uniform vec3 uCold;
+      float fleck(vec2 p){
+        vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+        q+=dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
+      float grain(vec2 v){
+        vec2 i=floor(v), f=fract(v);
+        f=f*f*(3.-2.*f);
+        return mix(mix(fleck(i),fleck(i+vec2(1.,0.)),f.x),
+          mix(fleck(i+vec2(0.,1.)),fleck(i+1.),f.x),f.y);
+      }
+      float cloud(vec2 q){
+        float v=0.,a=.52;
+        for(int i=0;i<5;i++){
+          v+=a*grain(q);
+          q=mat2(1.24,1.62,-1.62,1.24)*q+13.8;
+          a*=.49;
+        }
+        return v;
+      }
+      float stars(vec2 p){
+        vec2 i=floor(p);
+        vec2 point=vec2(fleck(i+11.),fleck(i+19.))*.72+.14;
+        vec2 d=fract(p)-point;
+        float light=fleck(i);
+        float w=max(.025,fwidth(p.x)*.62);
+        return smoothstep(.903,1.,light)*(.78+.22*sin(uTime+light*175.))*exp(-dot(d,d)/(w*w));
+      }
       void main() {
-        vec3 d = normalize(vDirection);
-        float vapor = sin(d.x * 8. + d.y * 5. + uTime * .025)
-          * sin(d.z * 7. - d.y * 4. - uTime * .018) * .5 + .5;
-        float horizon = pow(max(0., 1. - abs(d.y + .04)), 9.);
-        float shaft = pow(max(0., dot(d, normalize(vec3(.35, .7, -.9)))), 7.);
-        vec3 color = mix(vec3(.0018, .0045, .006), vec3(.0012, .0038, .008), uNight);
-        color += uCold * horizon * (.018 + vapor * .012);
-        color += uWarm * shaft * (.038 + vapor * .025);
+        vec2 p=vDirection.xy/max(.05,-vDirection.z);
+        vec2 q=mat2(.94,-.34,.34,.94)*p+vec2(uTime*.0017,0.);
+        float v=cloud(q*vec2(6.,13.)+31.);
+        float gas=cloud(q*vec2(12.,28.)+v*3.4);
+        float band=exp(-abs(q.y+.16*v-.083)*9.);
+        float dust=band*smoothstep(.23,.9,.68*gas+.32*v);
+        vec3 accent=mix(uWarm,vec3(.078,.44,.79),uNight*.76);
+        vec3 color=vec3(.003,.006,.015)+vec3(.017,.041,.083)*v*v;
+        color+=dust*dust*(vec3(.035,.05,.16)+accent*.48+uCold*.32);
+        color+=vec3(.6,.78,1.)*(stars(q*66.)*.69+stars(q*144.+3.)*.25)*(.52+dust);
+        // A sliver of the sunlit limb behind each rotating model.
+        float rim=abs(length(p-vec2(.42,-1.36))-1.18);
+        color+=(vec3(.08,.18,.39)+accent*.48)*
+          (.24*exp(-rim*340.)+.108*exp(-rim*45.)+.032*exp(-rim*10.));
         gl_FragColor = vec4(color, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

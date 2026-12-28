@@ -18,7 +18,7 @@ permalink: "index.html"
       </div>
       <div class="worlds__landmarks" hidden>
         <a href="#story-anime" data-world="0" class="atlas-world--anime"><span>{{ atlasIcon("anime") }} Stackime {{ atlasIcon("open") }}</span><small>Discover anime</small></a>
-        <a href="#story-lab" data-world="1" class="atlas-world--lab"><span>{{ atlasIcon("lab") }} The Lab {{ atlasIcon("open") }}</span><small>Play the crystals</small></a>
+        <a href="#story-lab" data-world="1" class="atlas-world--lab"><span>{{ atlasIcon("lab") }} The Lab {{ atlasIcon("open") }}</span><small>Play a snowflake</small></a>
         <a href="#story-game" data-world="2" class="atlas-world--arena"><span>{{ atlasIcon("arena") }} The Arena {{ atlasIcon("open") }}</span><small>Play a round</small></a>
         <a href="#story-software" data-world="3" class="atlas-world--axon"><span>{{ atlasIcon("axon") }} AXON {{ atlasIcon("open") }}</span><small>Explore the interface</small></a>
       </div>
@@ -40,7 +40,7 @@ permalink: "index.html"
               <a class="work-contact" href="/contact.html">Get in touch {{ atlasIcon("open") }}</a>
               <span class="lake-invite" hidden>
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M13 1c0 6.5 3.5 10 10 10-6.5 0-10 3.5-10 10 0-6.5-3.5-10-10-10 6.5 0 10-3.5 10-10Z"/><path d="M4 16v6m-3-3h6"/></svg>
-                Tap the sky for a star or touch the lake
+                Scroll to fly through the rings
               </span>
             </div>
           </div>
@@ -97,7 +97,7 @@ permalink: "index.html"
           <div class="work-caption">
             <span>Selected projects</span>
             <span class="work-caption__rule" aria-hidden="true"></span>
-            <a href="#catalog">All projects {{ atlasIcon("open") }}</a>
+            <a href="/projects.html">All projects {{ atlasIcon("open") }}</a>
           </div>
           <nav class="atlas-doors" aria-label="Selected projects" style="--moons:url(/assets/images/atlas-moons.webp)">
             {% for project in projects %}
@@ -175,8 +175,8 @@ permalink: "index.html"
       <span class="worlds__chapter-symbol" aria-hidden="true">{{ atlasIcon("lab") }}</span>
       <h2 id="story-lab-title">The Lab.</h2>
       <p class="worlds__category"><span aria-hidden="true">02 / 04</span> An interactive 3D experiment</p>
-      <p class="worlds__chapter-lead">Play the crystals.</p>
-      <p>Scroll down the shaft of Deep Signal. Run a finger across the crystals to hear them chime, then hold the core and release a shockwave.</p>
+      <p class="worlds__chapter-lead">Play a snowflake.</p>
+      <p>Brush a trail through the snow and lift a block of ice. Your gestures shape a crystal. Turn on sound and tap its six arms to play different notes.</p>
       <div class="worlds__chapter-actions">
         <a class="atelier-button" href="/lab.html" data-project-open>Explore the Lab {{ atlasIcon("open") }}</a>
         <a class="worlds__next" href="#story-game" aria-label="Next project: The Arena">Next: The Arena {{ atlasIcon("next") }}</a>
@@ -187,8 +187,8 @@ permalink: "index.html"
       <span class="worlds__chapter-symbol" aria-hidden="true">{{ atlasIcon("arena") }}</span>
       <h2 id="story-game-title">The Arena.</h2>
       <p class="worlds__category"><span aria-hidden="true">03 / 04</span> A multiplayer browser game</p>
-      <p class="worlds__chapter-lead">One room code gets your friends into the match.</p>
-      <p>Practise against bots or share a room code with up to three friends. Choose battle royale or a six-on-six team match.</p>
+      <p class="worlds__chapter-lead">One link gets your friends into the match.</p>
+      <p>Pick a loadout and practice against bots. When a friend is ready, send them a Squad Link and jump into the same match.</p>
       <div class="worlds__chapter-actions">
         <a class="atelier-button" href="/game.html" data-project-open>Play the Arena {{ atlasIcon("open") }}</a>
         <a class="worlds__next" href="#story-software" aria-label="Next project: AXON">Next: AXON {{ atlasIcon("next") }}</a>
@@ -200,7 +200,7 @@ permalink: "index.html"
       <h2 id="story-software-title">AXON.</h2>
       <p class="worlds__category"><span aria-hidden="true">04 / 04</span> A product interface study</p>
       <p class="worlds__chapter-lead">Where should an AI stop?</p>
-      <p>Follow a simulated task from the first instruction through planning and action. Inspect the safeguards and read the reasoning behind each step.</p>
+      <p>Follow a simulated payment review from the first instruction to the moment a retry needs human approval. Inspect the decision at each step.</p>
       <div class="worlds__chapter-actions">
         <a class="atelier-button" href="/axon.html" data-project-open>Inspect AXON {{ atlasIcon("open") }}</a>
         <a class="worlds__next" href="#catalog">Browse projects {{ atlasIcon("next") }}</a>
@@ -216,6 +216,7 @@ permalink: "index.html"
         <h2 id="catalog-title"><span>Selected</span> <span>projects.</span></h2>
         <div class="atlas-directory-intro">
           <p class="atelier-section-intro">Open a project or read how I built it.</p>
+          <a class="atelier-text-link" href="/projects.html">All projects {{ atlasIcon("open") }}</a>
         </div>
       </div>
       {% include "partials/atlas-aperture.njk" %}
@@ -236,7 +237,7 @@ permalink: "index.html"
   <div class="atelier-about__main">
     <div class="atelier-about__copy">
       <p>I’m Joel, a creative developer based in India. This is where I share the things I make and the code behind them.</p>
-      <p>How long should a crystal ring after you tap it? That’s the kind of question I get to play with in the Lab.</p>
+      <p>I like the moment a website starts to feel physical. In the Lab, a block of ice has weight. Here, a fingertip can disturb the lake.</p>
       <a class="atelier-text-link" href="/about.html">More about me {{ atlasIcon("open") }}</a>
     </div>
   </div>
@@ -251,7 +252,7 @@ permalink: "index.html"
     </nav>
     <div class="atlas-workshop__desk-footer">
       <p>A few of my open tabs.</p>
-      <button class="atlas-desk-toggle" type="button" aria-controls="atlas-tabs" data-desk-toggle hidden><span data-desk-label>Show all tabs</span>{{ atlasIcon("detail") }}</button>
+      <button class="atlas-desk-toggle" type="button" aria-controls="atlas-tabs" data-desk-toggle hidden><span data-desk-label>Open my tabs</span>{{ atlasIcon("detail") }}</button>
     </div>
   </div>
 </section>

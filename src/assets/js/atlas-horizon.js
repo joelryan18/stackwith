@@ -126,7 +126,7 @@ export function makeHorizon(scene, compact, ready, failed, previews) {
   }
   const wish=new Vector3(0,0,-10);
   const uniforms={
-    wish:{value:wish},
+    voyage:{value:0}, wish:{value:wish},
     wakes:{value:wakes}, px:{value:1}, shore:{value:.288},
     eclipse:{value:0}, kick:{value:0}, field:{value:field}, sunlight:{value:sunlight},
     aspect:{value:1}, rotation:{value:0}, approach:{value:0}, travel:{value:0},
@@ -162,20 +162,28 @@ export function makeHorizon(scene, compact, ready, failed, previews) {
     scene.add(moon);
     return moon;
   });
-  function pose({aspect,angle,tilt,spread,emphasis,travel,clock,height,pan,eclipse=0,kick=0}){
+  function pose({route=0,aspect,angle,tilt,spread,emphasis,travel,clock,height,pan,eclipse=0,kick=0}){
     const portrait=aspect<=.95;
     const ar=Math.min(1,aspect*.99);
-    const size=Math.min(.224,.299*aspect);
+    const size=Math.min(.241,.304*aspect);
+    const smooth=v=>{const u=Math.max(0,Math.min(1,v));return u*u*(3-2*u);};
+    const orbit=smooth((route-4)/.44);
+    const profile=smooth((route-4.9)/1.1);
+    const journal=smooth(route-6);
+    const home=smooth(route-7);
+    const space=orbit-home;
+    uniforms.voyage.value=route;
     uniforms.kick.value=kick;
-    const transit=eclipse*eclipse*(3-2*eclipse);
+    const transit=eclipse*eclipse*(3-2*eclipse)*(1-space)+space*(.25+.68*profile-.84*journal);
     uniforms.eclipse.value=transit;
     const zoom=spread*spread*(3-2*spread);
     ice.visible=zoom>.13;
-    const radius=size*(1+zoom*1.94+travel*.17);
-    const x=.5+(.066*ar-pan*.018)/aspect+zoom*(portrait?.12:.20);
-    const y=.627+tilt*.305+zoom*.318-travel*.036;
-    uniforms.shore.value=.288-.78*zoom-.066*travel;
-    uniforms.rotation.value=angle;
+    const radius=size*(1+zoom*1.76+travel*.17 + orbit*2.12 - profile*.66 + journal*1.37 - home*2.83);
+    const x=.5+(.066*ar-pan*.027)/aspect+zoom*(portrait?.12:.20)
+      + (portrait?.15:.34)*orbit - (portrait?.19:.19)*profile + .37*journal - (portrait?.33:.27)*home;
+    const y=.627+tilt*.38+zoom*.318-travel*.036+.15*orbit-.28*profile-.45*journal+.61*home;
+    uniforms.shore.value=.288-.78*zoom-.066*travel-.98*space-.12*home;
+    uniforms.rotation.value=angle+route*.78;
     globe.set(x,y,radius);
     drift[0]=pan;
     drift[1]=-tilt*16.95;
@@ -188,13 +196,14 @@ export function makeHorizon(scene, compact, ready, failed, previews) {
     uniforms.px.value=1/height;
     equator.scale.setScalar(radius*2);
     equator.position.set((x*2-1)*aspect,2*y-1,0);
-    const incline=.365+.02*drift[1]+.021*Math.sin(clock*.127)+.088*Math.sin(angle*.77)-zoom*.70-travel*.16;
+    const incline=.365+.02*drift[1]+.021*Math.sin(clock*.127)+.088*Math.sin(angle*.77)-zoom*.70-travel*.16 - .83*orbit+1.12*profile-1.18*journal+1.14*home;
     const opening=.205+.04*drift[1]-.032*Math.sin(clock*.089)+.081*Math.sin(angle)+zoom*.31;
     uniforms.incline.value=incline;
     uniforms.opening.value=opening;
     equator.rotation.set(Math.asin(opening),0,incline,"ZXY");
     sunlight.set(-.83,-.31,-.45-transit*3.8).normalize();
     moons.forEach((moon,i)=>{
+      moon.visible=route<1;
       const {u,v,w,r,dx,dy,dz}=satellites[i];
       const focus=emphasis[i];
       const a=angle*(.26+.09*i)+clock*(.013+i*.003);
